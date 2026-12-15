@@ -85,9 +85,9 @@ const t = useTranslations(lang);
           {t('nav.projects')}
           <span class={`absolute -bottom-1 left-1/2 -translate-x-1/2 h-0.5 bg-primary transition-all duration-300 ${isActive('/projects') ? 'w-full' : 'w-0 group-hover:w-full'}`}></span>
         </a>
-        <a href={currentLang === 'es' ? '/process' : '/en/process'} data-page-path="/process" class={`group relative text-sm font-medium transition-colors duration-200 ${isActive('/process') ? 'text-primary' : 'text-gray-700 hover:text-primary'}`}>
-          {t('nav.process')}
-          <span class={`absolute -bottom-1 left-1/2 -translate-x-1/2 h-0.5 bg-primary transition-all duration-300 ${isActive('/process') ? 'w-full' : 'w-0 group-hover:w-full'}`}></span>
+        <a href={currentLang === 'es' ? '/playground' : '/en/playground'} data-page-path="/playground" class={`group relative text-sm font-medium transition-colors duration-200 ${isActive('/playground') ? 'text-primary' : 'text-gray-700 hover:text-primary'}`}>
+          {t('nav.playground')}
+          <span class={`absolute -bottom-1 left-1/2 -translate-x-1/2 h-0.5 bg-primary transition-all duration-300 ${isActive('/playground') ? 'w-full' : 'w-0 group-hover:w-full'}`}></span>
         </a>
         <a href={currentLang === 'es' ? '/aboutme' : '/en/aboutme'} data-page-path="/aboutme" class={`group relative text-sm font-medium transition-colors duration-200 ${isActive('/aboutme') ? 'text-primary' : 'text-gray-700 hover:text-primary'}`}>
           {t('nav.about')}
@@ -180,8 +180,8 @@ const t = useTranslations(lang);
               >
             </div>
             <div class="menu-link">
-              <a href={currentLang === "es" ? "/process" : "/en/process"}
-                >{t("nav.process")}</a
+              <a href={currentLang === "es" ? "/playground" : "/en/playground"}
+                >{t("nav.playground")}</a
               >
             </div>
             <div class="menu-link">
@@ -266,62 +266,27 @@ const t = useTranslations(lang);
 </style>
 
 <script>
+  import { createCopyEmailController } from "../../scripts/copy-email";
+
   let cleanupCopyEmail = () => {};
-  document.addEventListener("astro:page-load", () => {
+
+  function initializeNavCopyEmail() {
     cleanupCopyEmail();
-    const button = document.querySelector<HTMLButtonElement>("[data-copy-email]");
+    const nav = document.querySelector<HTMLElement>("nav");
     const status = document.getElementById("email-copy-status");
-    if (!button || !status) return;
-    const controller = new AbortController();
-    let resetTimer: ReturnType<typeof setTimeout>;
-    let copying = false;
-    button.classList.remove("is-copied");
-    status.textContent = "";
-    document.addEventListener("click", async (event) => {
-      const button = (event.target as Element).closest<HTMLButtonElement>("[data-copy-email]");
-      if (!button) return;
-      if (copying) return;
-      copying = true;
-      clearTimeout(resetTimer);
-      try {
-        if (navigator.clipboard?.writeText) {
-          await navigator.clipboard.writeText(button.dataset.copyEmail!);
-        } else {
-          // Compatibilidad con pruebas locales por HTTP desde el móvil.
-          const field = document.createElement("textarea");
-          field.value = button.dataset.copyEmail!;
-          field.style.cssText = "position:fixed;left:0;top:0;opacity:0;pointer-events:none";
-          field.readOnly = true;
-          document.body.append(field);
-          try {
-            field.select();
-            field.setSelectionRange(0, field.value.length);
-            if (!document.execCommand("copy")) throw new Error("Copy failed");
-          } finally {
-            field.remove();
-            button.focus({ preventScroll: true });
-          }
-        }
-        if (controller.signal.aborted) return;
-        button.classList.add("is-copied");
-        status.textContent = button.dataset.success!;
-        resetTimer = setTimeout(() => {
-          button.classList.remove("is-copied");
-          status.textContent = "";
-        }, 2000);
-      } catch {
-        if (controller.signal.aborted) return;
-        button.classList.remove("is-copied");
-        status.textContent = button.dataset.error!;
-      } finally {
-        copying = false;
-      }
-    }, { signal: controller.signal });
+    if (!nav || !status) return;
+
+    const controller = createCopyEmailController({
+      root: nav,
+      statusElement: status,
+    });
     cleanupCopyEmail = () => {
-      controller.abort();
-      clearTimeout(resetTimer);
+      controller.disconnect();
+      cleanupCopyEmail = () => {};
     };
-  });
+  }
+
+  document.addEventListener("astro:page-load", initializeNavCopyEmail);
   document.addEventListener("astro:before-swap", () => cleanupCopyEmail());
 </script>
 

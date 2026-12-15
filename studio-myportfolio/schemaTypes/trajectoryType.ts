@@ -6,6 +6,12 @@ export default defineType({
   type: 'document',
   fields: [
     defineField({
+      name: 'logo',
+      title: 'Logo (SVG)',
+      type: 'file',
+      options: {accept: 'image/svg+xml,.svg'},
+    }),
+    defineField({
       name: 'title',
       title: 'Title',
       type: 'object',

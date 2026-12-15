@@ -50,6 +50,14 @@ export default defineType({
             hidden: ({parent}) => parent?.mediaType !== 'video',
             validation: (Rule) => Rule.custom((value, context) => (context.parent as {mediaType?: string})?.mediaType === 'video' && !value?.asset ? 'Añade un vídeo.' : true),
           }),
+          defineField({
+            name: 'demoHtml',
+            title: 'Código HTML / Demo',
+            type: 'text',
+            rows: 16,
+            description:
+              'HTML autocontenido (puede incluir <style> y <script>) para renderizar en la vista del proyecto.',
+          }),
           defineField({name: 'url', title: 'Enlace del proyecto', type: 'url', validation: (Rule) => Rule.uri({scheme: ['http', 'https']})}),
           defineField({
             name: 'categories', title: 'Etiquetas', type: 'array',

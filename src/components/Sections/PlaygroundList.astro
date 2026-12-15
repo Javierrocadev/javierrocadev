@@ -1,0 +1,574 @@
+---
+import {
+  getPlaygroundItems,
+  extractPlaygroundFamilies,
+  hasPlaygroundCode,
+} from '../../lib/playground';
+import { getVideoPoster } from '../../lib/video-poster';
+
+interface Props {
+  lang: 'es' | 'en';
+}
+
+const { lang } = Astro.props;
+const items = await getPlaygroundItems(lang);
+const families = extractPlaygroundFamilies(items);
+
+const labels = lang === 'es' ? {
+  title: 'Playground.',
+  title2: 'Experimentos e interfaces interactivas.',
+  intro: 'Componentes, animaciones y pruebas de código para explorar en vivo.',
+  filter: 'Filtrar por familia',
+  all: 'Todos',
+  tryLive: 'Probar en vivo',
+  inspect: 'Ampliar',
+  preview: 'Vista previa',
+  split: 'Dividido',
+  code: 'Código',
+  variants: 'Variantes',
+  reload: 'Recargar vista previa',
+  close: 'Cerrar',
+  copy: 'Copiar',
+  fullHtml: 'HTML completo',
+  copied: 'Copiado',
+  copyError: 'No se pudo copiar',
+  empty: 'No hay componentes con el filtro seleccionado.',
+  noItems: 'Próximamente, nuevos experimentos.',
+  codeOnlyTag: 'Código interactivo',
+} : {
+  title: 'Playground.',
+  title2: 'Experiments and interactive interfaces.',
+  intro: 'Components, animations and code studies you can explore live.',
+  filter: 'Filter by family',
+  all: 'All',
+  tryLive: 'Try live',
+  inspect: 'Inspect',
+  preview: 'Preview',
+  split: 'Split',
+  code: 'Code',
+  variants: 'Variants',
+  reload: 'Reload preview',
+  close: 'Close',
+  copy: 'Copy',
+  fullHtml: 'Full HTML',
+  copied: 'Copied',
+  copyError: 'Could not copy',
+  empty: 'No components match the selected filter.',
+  noItems: 'New experiments coming soon.',
+  codeOnlyTag: 'Interactive code',
+};
+---
+
+<main class="bg-white text-gray-900 px-6 lg:px-10 pt-48 md:pt-[350px] pb-24" data-playground-page data-lang={lang}>
+  <header class="max-w-3xl mb-12 md:mb-16">
+    <h1 class="text-h1 font-light leading-[120%]">
+      <span class="text-primary/90">{labels.title}</span>{' '}{labels.title2}
+    </h1>
+    <p class="text-lg font-light text-gray-600 mt-6">{labels.intro}</p>
+  </header>
+
+  {families.length > 0 && (
+    <div role="group" aria-label={labels.filter} class="flex flex-wrap gap-3 mb-10" data-playground-filters>
+      <button type="button" class="playground-filter" data-playground-filter="" aria-pressed="true">
+        {labels.all}
+      </button>
+      {families.map((family) => (
+        <button type="button" class="playground-filter" data-playground-filter={family.id} aria-pressed="false">
+          {family.title}
+          <span class="ml-1.5 text-xs opacity-70 tabular-nums">({family.count})</span>
+        </button>
+      ))}
+    </div>
+  )}
+
+  <div class="grid grid-cols-1 md:grid-cols-2 gap-8 lg:gap-10" data-playground-grid>
+    {items.map((item) => {
+      const itemHasCode = hasPlaygroundCode(item);
+      const overlayLabel = itemHasCode ? `${labels.tryLive}: ${item.title}` : `${labels.inspect}: ${item.title}`;
+
+      return (
+        <article
+          class="playground-card group flex flex-col overflow-hidden rounded-2xl border border-gray-200 bg-white transition-colors duration-200 hover:border-primary/40"
+          data-playground-card={item.id}
+          data-family-id={item.family?.id ?? ''}
+          aria-label={item.title}
+        >
+          <div class="playground-media-stage relative aspect-[4/3] w-full overflow-hidden bg-[#f5f6f8] flex items-center justify-center">
+            {item.video ? (
+              <video
+                class="playground-media h-full w-full object-contain"
+                data-src={item.video}
+                poster={getVideoPoster(item.image?.src)}
+                aria-label={item.title}
+                width="1280"
+                height="720"
+                muted
+                loop
+                playsinline
+                preload="none"
+              />
+            ) : item.image ? (
+              <img
+                class="playground-media h-full w-full object-contain"
+                src={item.image.src}
+                alt={item.image.alt}
+                loading="lazy"
+                decoding="async"
+              />
+            ) : (
+              <div class="playground-placeholder flex h-full w-full flex-col items-center justify-center gap-3 p-6 text-center text-primary/70">
+                <span class="rounded-full border border-primary/20 bg-white/90 px-3 py-1 text-xs font-medium tracking-wide uppercase">
+                  {labels.codeOnlyTag}
+                </span>
+                <span class="text-sm font-light text-gray-500">{item.title}</span>
+              </div>
+            )}
+
+            <button
+              type="button"
+              class={`project-media-overlay ${item.video ? 'project-media-overlay--video' : ''}`}
+              data-playground-open={item.id}
+              data-open-mode={itemHasCode ? 'preview' : 'media'}
+              aria-label={overlayLabel}
+            >
+              <span class="project-media-cta" aria-hidden="true">
+                <span>{itemHasCode ? labels.tryLive : labels.inspect}</span>
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                  <path d="M7 17 17 7M7 7h10v10" />
+                </svg>
+              </span>
+            </button>
+          </div>
+        </article>
+      );
+    })}
+  </div>
+
+  <p class="text-lg font-light text-gray-600 border-t border-gray-200 py-16 mt-8" data-playground-empty hidden={items.length > 0}>
+    {items.length > 0 ? labels.empty : labels.noItems}
+  </p>
+
+  <dialog
+    data-playground-dialog
+    data-lenis-prevent
+    aria-labelledby="playground-dialog-title"
+    aria-modal="true"
+  >
+    <div class="flex flex-col gap-3 border-b border-gray-200 bg-white px-5 py-4 sm:px-6">
+      <div class="flex flex-wrap items-start justify-between gap-4">
+        <div class="min-w-0 flex-1">
+          <h2 id="playground-dialog-title" class="text-xl sm:text-2xl font-light text-primary leading-tight break-words" data-dialog-title></h2>
+          <p class="mt-1 text-sm font-light text-gray-600 line-clamp-2" data-dialog-description></p>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2 shrink-0">
+          <div role="group" aria-label={labels.preview} class="inline-flex items-center rounded-full border border-gray-200 bg-gray-50 p-1" data-dialog-mode-group>
+            <button type="button" class="playground-mode-btn" data-view-mode="preview" aria-pressed="true">
+              {labels.preview}
+            </button>
+            <button type="button" class="playground-mode-btn hidden lg:inline-flex" data-view-mode="split" aria-pressed="false">
+              {labels.split}
+            </button>
+            <button type="button" class="playground-mode-btn" data-view-mode="code" aria-pressed="false">
+              {labels.code}
+            </button>
+          </div>
+
+          <button
+            type="button"
+            class="playground-icon-btn"
+            data-dialog-reload
+            aria-label={labels.reload}
+            title={labels.reload}
+          >
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true">
+              <path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8" />
+              <path d="M21 3v5h-5" />
+              <path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16" />
+              <path d="M8 16H3v5" />
+            </svg>
+          </button>
+
+          <button
+            type="button"
+            class="playground-icon-btn"
+            data-dialog-close
+            aria-label={labels.close}
+            title={labels.close}
+          >
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true">
+              <path d="M18 6 6 18M6 6l12 12" />
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2 pt-1" data-dialog-variants hidden>
+        <span class="text-xs font-medium uppercase tracking-wider text-gray-500 mr-1">{labels.variants}:</span>
+        <div class="flex flex-wrap gap-2" data-dialog-variant-list></div>
+      </div>
+    </div>
+
+    <div class="playground-workspace flex-1 min-h-0" data-dialog-workspace data-mode="preview">
+      <section class="playground-preview-pane relative min-h-0 h-full bg-[#f7f7f7]" data-preview-pane>
+        <div class="h-full w-full" data-preview-host></div>
+        <div class="playground-media-fallback h-full w-full flex items-center justify-center p-4 bg-[#f5f6f8]" data-media-fallback hidden></div>
+      </section>
+
+      <section class="playground-code-pane flex flex-col min-h-0 h-full bg-[#0f1c2b] text-slate-100 border-t lg:border-t-0 lg:border-l border-slate-800" data-code-pane hidden>
+        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 px-4 py-2.5 bg-[#122234]">
+          <div class="flex flex-wrap items-center gap-1.5" role="group" aria-label={labels.code}>
+            <button type="button" class="playground-code-tab" data-code-tab="html" aria-pressed="true">
+              <span>HTML</span>
+              <span class="playground-tab-lines" data-tab-lines></span>
+            </button>
+            <button type="button" class="playground-code-tab" data-code-tab="css" aria-pressed="false">
+              <span>CSS</span>
+              <span class="playground-tab-lines" data-tab-lines></span>
+            </button>
+            <button type="button" class="playground-code-tab" data-code-tab="javascript" aria-pressed="false">
+              <span>JS</span>
+              <span class="playground-tab-lines" data-tab-lines></span>
+            </button>
+          </div>
+
+          <div class="flex items-center gap-2">
+            <button
+              type="button"
+              class="playground-copy-btn"
+              data-copy-code
+              data-success={labels.copied}
+              data-error={labels.copyError}
+            >
+              <span class="copy-label-default">{labels.copy}</span>
+              <span class="copy-label-done">{labels.copied}</span>
+            </button>
+            <button
+              type="button"
+              class="playground-copy-btn"
+              data-copy-bundle
+              data-success={labels.copied}
+              data-error={labels.copyError}
+            >
+              <span class="copy-label-default">{labels.fullHtml}</span>
+              <span class="copy-label-done">{labels.copied}</span>
+            </button>
+            <span class="sr-only" data-copy-status role="status" aria-live="polite"></span>
+          </div>
+        </div>
+
+        <div class="flex-1 min-h-0 overflow-auto p-4 sm:p-5 text-xs sm:text-sm leading-relaxed font-mono" data-code-scroll>
+          <pre class="m-0"><code data-code-output class="block whitespace-pre text-slate-100"></code></pre>
+        </div>
+      </section>
+    </div>
+  </dialog>
+</main>
+
+<style>
+  [data-playground-page] [hidden] {
+    display: none !important;
+  }
+
+  .playground-filter {
+    border: 1px solid var(--color-grey2);
+    border-radius: 999px;
+    padding: 0.65rem 1.25rem;
+    font-size: 0.875rem;
+    cursor: pointer;
+    color: var(--color-primary);
+    transition: background-color 200ms, border-color 200ms, color 200ms;
+  }
+  .playground-filter:hover { border-color: var(--color-primary); }
+  .playground-filter[aria-pressed="true"] {
+    background: var(--color-primary);
+    border-color: var(--color-primary);
+    color: white;
+  }
+  .playground-filter:focus-visible,
+  .playground-mode-btn:focus-visible,
+  .playground-icon-btn:focus-visible,
+  .playground-code-tab:focus-visible,
+  .playground-copy-btn:focus-visible,
+  :global(.playground-variant-btn:focus-visible) {
+    outline: 2px solid var(--color-primary);
+    outline-offset: 2px;
+  }
+
+  .playground-media-stage .project-media-overlay {
+    width: 100%;
+    height: 100%;
+    border: 0;
+    padding: 0;
+    cursor: pointer;
+    border-radius: 0;
+  }
+
+  .playground-placeholder {
+    background-image: radial-gradient(rgba(21, 45, 67, 0.14) 1px, transparent 1px);
+    background-size: 18px 18px;
+  }
+
+  dialog[data-playground-dialog] {
+    margin: auto;
+    padding: 0;
+    border: 1px solid #e5e7eb;
+    border-radius: 1.25rem;
+    width: min(94vw, 88rem);
+    max-width: min(94vw, 88rem);
+    height: min(90dvh, 56rem);
+    max-height: min(90dvh, 56rem);
+    background: #ffffff;
+    color: #111827;
+    overflow: hidden;
+    box-shadow: 0 25px 60px -15px rgba(21, 45, 67, 0.25);
+  }
+  dialog[data-playground-dialog][open] {
+    display: flex;
+    flex-direction: column;
+  }
+  dialog[data-playground-dialog]::backdrop {
+    background: rgba(15, 28, 43, 0.55);
+    backdrop-filter: blur(4px);
+  }
+  @media (max-width: 767px) {
+    dialog[data-playground-dialog] {
+      width: 96vw;
+      max-width: 96vw;
+      height: 92dvh;
+      max-height: 92dvh;
+      border-radius: 1rem;
+    }
+  }
+
+  .playground-mode-btn {
+    border-radius: 999px;
+    padding: 0.35rem 0.85rem;
+    font-size: 0.8125rem;
+    font-weight: 500;
+    color: #4b5563;
+    cursor: pointer;
+    transition: background-color 150ms, color 150ms;
+  }
+  .playground-mode-btn[aria-pressed="true"] {
+    background: var(--color-primary);
+    color: white;
+  }
+
+  .playground-icon-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 2.25rem;
+    height: 2.25rem;
+    border: 1px solid #e5e7eb;
+    border-radius: 999px;
+    color: var(--color-primary);
+    background: white;
+    cursor: pointer;
+    transition: background-color 150ms, border-color 150ms, color 150ms;
+  }
+  .playground-icon-btn:hover {
+    border-color: var(--color-primary);
+    background: var(--color-primary);
+    color: white;
+  }
+
+  :global(.playground-variant-btn) {
+    border: 1px solid #d1d5db;
+    border-radius: 999px;
+    padding: 0.3rem 0.85rem;
+    font-size: 0.8125rem;
+    font-weight: 500;
+    color: var(--color-primary);
+    background: white;
+    cursor: pointer;
+    transition: background-color 150ms, border-color 150ms, color 150ms;
+  }
+  :global(.playground-variant-btn:hover) {
+    border-color: var(--color-primary);
+  }
+  :global(.playground-variant-btn[aria-pressed="true"]) {
+    background: var(--color-primary);
+    border-color: var(--color-primary);
+    color: white;
+  }
+
+  .playground-workspace {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: minmax(0, 1fr);
+  }
+  @media (min-width: 1024px) {
+    .playground-workspace[data-mode="split"] {
+      grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+    }
+  }
+
+  :global(.playground-iframe) {
+    display: block;
+    width: 100%;
+    height: 100%;
+    border: 0;
+    background: #f7f7f7;
+  }
+
+  :global(.playground-fallback-media) {
+    max-width: 100%;
+    max-height: 100%;
+    object-fit: contain;
+    border-radius: 0.75rem;
+  }
+
+  .playground-code-tab {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    border-radius: 0.5rem;
+    padding: 0.35rem 0.75rem;
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    color: #94a3b8;
+    cursor: pointer;
+    transition: background-color 150ms, color 150ms;
+  }
+  .playground-code-tab:hover {
+    color: white;
+  }
+  .playground-code-tab[aria-pressed="true"] {
+    background: rgba(255, 255, 255, 0.14);
+    color: white;
+  }
+  .playground-tab-lines {
+    font-size: 0.6875rem;
+    font-weight: 400;
+    opacity: 0.7;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .playground-copy-btn {
+    border: 1px solid rgba(148, 163, 184, 0.35);
+    border-radius: 999px;
+    padding: 0.3rem 0.75rem;
+    font-size: 0.75rem;
+    font-weight: 500;
+    color: #e2e8f0;
+    background: transparent;
+    cursor: pointer;
+    transition: background-color 150ms, border-color 150ms, color 150ms;
+  }
+  .playground-copy-btn:hover {
+    border-color: white;
+    color: white;
+  }
+  .playground-copy-btn.is-copied {
+    background: #10b981;
+    border-color: #10b981;
+    color: #052e16;
+  }
+  .playground-copy-btn .copy-label-done {
+    display: none;
+  }
+  .playground-copy-btn.is-copied .copy-label-default {
+    display: none;
+  }
+  .playground-copy-btn.is-copied .copy-label-done {
+    display: inline;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .playground-media-stage .project-media-overlay--video {
+      height: calc(100% - 2.75rem);
+      bottom: auto;
+    }
+    .playground-filter,
+    .playground-mode-btn,
+    .playground-icon-btn,
+    .playground-code-tab,
+    .playground-copy-btn,
+    .playground-card {
+      transition: none;
+    }
+  }
+</style>
+
+<script
+  id="playground-data"
+  type="application/json"
+  set:html={JSON.stringify(items).replace(/</g, '\\u003c')}
+/>
+
+<script>
+  import { buildPlaygroundSrcdoc, sortFamilyVariants, type PlaygroundItem } from '../../lib/playground-core';
+  import { createProjectVideos } from '../../scripts/project-videos';
+  import { createProjectMediaFollow } from '../../scripts/project-media-follow';
+  import { createPlaygroundViewer } from '../../scripts/playground-viewer';
+
+  let cleanupPlayground = () => {};
+
+  function initializePlayground() {
+    cleanupPlayground();
+    const root = document.querySelector<HTMLElement>('[data-playground-page]');
+    const dataEl = document.getElementById('playground-data');
+    if (!root || !dataEl) return;
+
+    const controller = new AbortController();
+    const lang = root.dataset.lang === 'en' ? 'en' : 'es';
+    const items = JSON.parse(dataEl.textContent || '[]') as PlaygroundItem[];
+    const dialog = root.querySelector<HTMLElement>('[data-playground-dialog]');
+
+    const mobileViewport = window.matchMedia('(max-width: 767px)');
+    const createVideos = () => createProjectVideos({ maxConcurrent: mobileViewport.matches ? 1 : 3 });
+    let videos = createVideos();
+
+    const observeGalleryVideos = () => {
+      root.querySelectorAll<HTMLElement>('[data-playground-card]').forEach((card) => {
+        const video = card.querySelector<HTMLVideoElement>('video');
+        if (video) videos.observe(video);
+      });
+    };
+
+    observeGalleryVideos();
+
+    root.querySelectorAll<HTMLElement>('[data-playground-card]').forEach((card) => {
+      const video = card.querySelector<HTMLVideoElement>('video');
+      if (!video) return;
+      card.addEventListener('pointerenter', () => videos.prioritize(video), { signal: controller.signal });
+      card.addEventListener('focusin', () => videos.prioritize(video), { signal: controller.signal });
+    });
+
+    mobileViewport.addEventListener('change', () => {
+      videos.disconnect();
+      videos = createVideos();
+      root.querySelectorAll<HTMLVideoElement>('video').forEach((video) => {
+        if (!dialog?.contains(video)) videos.observe(video);
+      });
+    }, { signal: controller.signal });
+
+    const mediaFollow = createProjectMediaFollow({ root });
+    const viewer = createPlaygroundViewer({
+      root,
+      items,
+      lang,
+      buildSrcdoc: buildPlaygroundSrcdoc,
+      sortVariants: sortFamilyVariants,
+      videos: {
+        refresh: () => videos.refresh(),
+        prioritize: (video) => videos.prioritize(video),
+      },
+      mediaFollow,
+    });
+
+    cleanupPlayground = () => {
+      controller.abort();
+      viewer.disconnect();
+      mediaFollow.disconnect();
+      videos.disconnect();
+      cleanupPlayground = () => {};
+    };
+  }
+
+  document.addEventListener('astro:page-load', initializePlayground);
+  document.addEventListener('astro:before-swap', () => cleanupPlayground());
+</script>

@@ -1,0 +1,69 @@
+---
+import { useTranslations } from "../../i18n/utils";
+
+interface Props {
+  lang: "es" | "en";
+}
+
+const { lang } = Astro.props;
+const t = useTranslations(lang);
+
+const stackLines = [
+  "Tailwind - CSS - SCSS - Material UI / MUI - ShadCN",
+  "Figma - React - Cypress",
+  ".Net - SQL - Azure - AWS",
+];
+---
+
+<section
+  id="about"
+  aria-labelledby="home-about-title"
+  class="bg-white text-gray-900 py-20 lg:py-28 px-6 lg:px-10"
+>
+  <div class="mx-auto">
+    <h2
+      id="home-about-title"
+      class="text-3xl sm:text-4xl lg:text-h2 font-semibold tracking-tight text-primary mb-10 md:mb-14"
+    >
+      {t("homeAbout.title")}
+    </h2>
+
+    <div class="grid grid-cols-1 gap-10 md:grid-cols-12 md:gap-10 lg:gap-8 items-start">
+      <p
+        class="md:col-span-7 max-w-3xl text-xl sm:text-2xl xl:text-[1.75rem] font-light leading-[1.45] text-primary"
+      >
+        {t("homeAbout.bio")}
+      </p>
+
+      <div class="md:col-span-5 lg:col-start-9 lg:col-span-4 lg:pt-1.5 flex flex-col items-start">
+        <div class="space-y-1.5">
+          {
+            stackLines.map((line) => (
+              <p class="text-base font-light leading-relaxed text-gray-600">
+                {line}
+              </p>
+            ))
+          }
+        </div>
+
+        <a
+          href={lang === "es" ? "/aboutme" : "/en/aboutme"}
+          class="inline-flex items-center gap-3 mt-6 rounded-full border border-primary px-5 py-3 text-sm font-medium text-primary transition-colors hover:bg-primary hover:text-white focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary motion-reduce:transition-none"
+        >
+          {t("homeAbout.cta")}
+          <svg
+            width="18"
+            height="18"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.5"
+            aria-hidden="true"
+          >
+            <path d="M5 12h14m-6-6 6 6-6 6" />
+          </svg>
+        </a>
+      </div>
+    </div>
+  </div>
+</section>

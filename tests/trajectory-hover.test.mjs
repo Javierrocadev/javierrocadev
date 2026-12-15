@@ -15,7 +15,8 @@ function setup(t) {
     closest(selector) { return selector === '.trajectory-item' ? this : null; },
     getBoundingClientRect() { return this.rect; },
   }));
-  const container = {contains: (row) => rows.includes(row), getBoundingClientRect: () => ({top: 100})};
+  const container = {contains: (row) => rows.includes(row), querySelectorAll: () => rows, getBoundingClientRect: () => ({top: 100})};
+  const observed = new Map();
   const highlight = {style: {opacity: '0'}};
   const document = new EventTarget();
   document.elementFromPoint = (x, y) => {
@@ -25,10 +26,15 @@ function setup(t) {
     return hit;
   };
   const window = new EventTarget();
-  const names = ['document', 'window', 'requestAnimationFrame', 'cancelAnimationFrame'];
+  const names = ['document', 'window', 'requestAnimationFrame', 'cancelAnimationFrame', 'ResizeObserver'];
   const originals = names.map((name) => [name, Object.getOwnPropertyDescriptor(globalThis, name)]);
   Object.assign(globalThis, {
     document, window,
+    ResizeObserver: class {
+      constructor(callback) { this.callback = callback; }
+      observe(row) { observed.set(row, this.callback); }
+      disconnect() { observed.clear(); }
+    },
     requestAnimationFrame(callback) { frames.set(nextFrame, callback); return nextFrame++; },
     cancelAnimationFrame(id) { frames.delete(id); },
   });
@@ -41,7 +47,7 @@ function setup(t) {
     }
   });
   return {
-    rows, highlight, document, window, tracker, frames,
+    rows, highlight, document, window, tracker, frames, observed,
     get hitTests() { return hitTests; },
     setHit(value) { hit = value; },
     flush() { const pending = [...frames.values()]; frames.clear(); pending.forEach((callback) => callback()); },
@@ -52,6 +58,24 @@ function setup(t) {
     },
   };
 }
+
+test('highlight tracks disclosure size and a shifted neighbour before paint without pointer movement', (t) => {
+  const env = setup(t);
+  const [first, second] = env.rows;
+  env.setHit(first);
+  env.pointer();
+  env.flush();
+  first.rect.height = 236;
+  env.observed.get(first)?.();
+  assert.equal(env.highlight.style.height, '236px');
+  env.setHit(second);
+  first.rect.height = 160;
+  second.rect.top = 260;
+  env.observed.get(first)?.();
+  assert.deepEqual(env.highlight.style, {top: '160px', height: '120px', opacity: '1'});
+  env.tracker.disconnect();
+  assert.equal(env.observed.size, 0);
+});
 
 test('trajectory highlight follows the row under a stationary pointer during scroll', (t) => {
   const env = setup(t);

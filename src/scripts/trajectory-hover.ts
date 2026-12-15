@@ -17,7 +17,6 @@ export function createTrajectoryHighlight({container, highlight}: TrajectoryHigh
   }
 
   function update() {
-    frame = 0;
     if (!pointer) return;
     const hit = document.elementFromPoint(pointer.x, pointer.y);
     const row = hit?.closest<HTMLElement>('.trajectory-item');
@@ -33,8 +32,15 @@ export function createTrajectoryHighlight({container, highlight}: TrajectoryHigh
   }
 
   function schedule() {
-    if (pointer && !frame) frame = requestAnimationFrame(update);
+    if (pointer && !frame) frame = requestAnimationFrame(() => {
+      frame = 0;
+      update();
+    });
   }
+
+  // A disclosure can resize or shift the row under a stationary pointer.
+  const observer = new ResizeObserver(update);
+  container.querySelectorAll('.trajectory-item').forEach((row) => observer.observe(row));
 
   function track(event: Event) {
     const e = event as PointerEvent;
@@ -53,6 +59,7 @@ export function createTrajectoryHighlight({container, highlight}: TrajectoryHigh
 
   return {
     disconnect() {
+      observer.disconnect();
       controller.abort();
       clear();
     },
