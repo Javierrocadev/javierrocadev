@@ -17,32 +17,72 @@
 }
 
 @theme {
+  /* Typography (smooth fluid clamp between 375px and 1440px) */
+  --text-h1: clamp(2.25rem, 3.38vw + 1.46rem, 4.5rem);
+  --text-h1--line-height: 1.15;
+  --text-h1--letter-spacing: -0.03em;
 
-  --text-h1: clamp(2rem, 6.25vw + -1rem, 4.63rem);
-  --text-h1--line-height: 1.05;
-  --text-h1--letter-spacing: -.05rem;
+  --text-h2: clamp(1.75rem, 1.13vw + 1.49rem, 2.5rem);
+  --text-h2--line-height: 1.2;
+  --text-h2--letter-spacing: -0.02em;
 
-  --text-h2: clamp(1.5rem, 4.76vw + -.79rem, 3.5rem);
-  --text-h2--line-height: 1.1;
-  --text-h2--letter-spacing: -.05rem;
+  --text-h3: clamp(1.25rem, 0.56vw + 1.12rem, 1.625rem);
+  --text-h3--line-height: 1.3;
+  --text-h3--letter-spacing: -0.01em;
 
-  --text-body: clamp(1rem, .3vw + .86rem, 1.15rem);
-  --text-body--line-height: 1.15;
+  --text-lead: clamp(1.25rem, 0.75vw + 1.07rem, 1.75rem);
+  --text-lead--line-height: 1.4;
 
-  --text-body-sm: clamp(.88rem, .3vw + .73rem, 1rem);
-  --text-body-sm--line-height: 1.15;
+  --text-body: clamp(1rem, 0.19vw + 0.96rem, 1.125rem);
+  --text-body--line-height: 1.6;
 
-  --color-grey2: rgb(204 204 204);
-  --color-black: rgb(0 0 0);
-  --color-white: rgb(255 255 255);
-  --color-primary: rgb(21 45 67);
-  --menu-fg-secondary: #4A5565;
-  --hamburger-icon-border: #E5E7EB;
-  --fg: #000000;
-  --menu-bg:#F3F4F6;
+  --text-body-sm: 0.875rem;
+  --text-body-sm--line-height: 1.5;
+
+  --text-caption: 0.75rem;
+  --text-caption--line-height: 1.4;
+
+  /* Brand */
+  --color-primary: #152d43;
+  --color-primary-dark: #0f2234;
+  --color-primary-mid: #1d3c58;
+  --color-primary-soft: #d7e3f4;
+  --color-primary-tint: #edf3fc;
+
+  /* Neutrals (single unified scale) */
+  --color-white: #ffffff;
+  --color-black: #000000;
+  --color-surface: #f5f6f8;
+  --color-surface-subtle: #f3f4f6;
+  --color-border: #e5e7eb;
+  --color-border-strong: #d1d5db;
+  --color-ink: #111827;
+  --color-ink-secondary: #4b5563;
+  --color-ink-muted: #6b7280;
+  --color-ink-subtle: #9ca3af;
+
+  /* Dark surface (code viewer & dark cards) */
+  --color-dark-surface: #0f1c2b;
+  --color-dark-elevated: #16283c;
+  --color-dark-border: #243950;
+  --color-dark-ink: #f1f5f9;
+  --color-dark-ink-muted: #94a3b8;
+
+  /* Feedback */
+  --color-success: #10b981;
+  --color-success-dark: #047857;
+  --color-success-ink: #052e16;
 }
-html {
-  font-family: "Raleway", sans-serif;
+
+@layer base {
+  html {
+    font-family: "Raleway", sans-serif;
+  }
+
+  body {
+    background-color: var(--color-white);
+    color: var(--color-ink);
+  }
 }
 
 @media (max-width: 1023px) {
@@ -71,7 +111,7 @@ nav {
   top: 0;
   left: 0;
   width: 100vw;
-  padding: 2rem;
+  padding: 1.5rem;
   display: flex;
   justify-content: space-between;
   align-items: center;
@@ -79,16 +119,15 @@ nav {
 
   z-index: 90;
 }
- @media (max-width: 600px) {
 
+@media (min-width: 1024px) {
   .menu-bar {
-    padding: 2rem 1rem;
+    padding: 1.5rem 2.5rem;
   }
-  }
-
+}
 
 .menu-logo-flex span {
-  font-size: 1.5rem;
+  font-size: var(--text-h3);
 }
 .menu-logo-flex{
   display: inline-flex;
@@ -122,7 +161,7 @@ nav {
   justify-content: center;
   align-items: center;
   gap: 0.3rem;
-  border: 1px solid var(--hamburger-icon-border);
+  border: 1px solid var(--color-border);
   border-radius: 100%;
 }
 
@@ -130,7 +169,7 @@ nav {
   position: absolute;
   width: 15px;
   height: 1.25px;
-  background-color: var(--fg);
+  background-color: var(--color-ink);
   transition: all 0.75s cubic-bezier(0.87, 0, 0.13, 1);
   transform-origin: center;
   will-change: transform;
@@ -159,13 +198,13 @@ nav {
   left: 0;
   width: 100vw;
   height: 100dvh;
-  color: var(--fg);
+  color: var(--color-ink);
   overflow: hidden;
   z-index: 1;
 }
 
 .menu-overlay {
-  background-color: var(--menu-bg);
+  background-color: var(--color-surface-subtle);
   clip-path: polygon(0% 0%, 100% 0%, 100% 0%, 0% 0%);
 }
 
@@ -231,18 +270,18 @@ nav {
 }
 
 .menu-link a {
-  font-size: 3.5rem;
+  font-size: var(--text-h2);
   font-weight: 500;
   line-height: 1.2;
   text-decoration: none;
-  color: var(--fg);
+  color: var(--color-ink);
 }
 
 .menu-tag a,
 .menu-footer p {
-  color: var(--menu-fg-secondary);
+  color: var(--color-ink-secondary);
   text-decoration: none;
-  font-size: 1.5rem;
+  font-size: var(--text-body);
   font-weight: 500;
 }
 
@@ -252,15 +291,6 @@ nav {
 }
 
 @media (max-width: 1000px) {
-  h1 {
-    font-size: 3rem;
-    letter-spacing: -0.05rem;
-  }
-
-  section h1 {
-    width: 100%;
-  }
-
   .menu-media-wrapper {
     display: none;
   }
@@ -278,19 +308,17 @@ nav {
   }
 
   .menu-link a {
-    font-size: 3rem;
+    font-size: var(--text-h2);
     text-decoration: none;
-  color: var(--fg);
-  
-  font-weight: 500;
+    color: var(--color-ink);
+    font-weight: 500;
   }
 
   .menu-tag a {
-    font-size: 1.25rem;
+    font-size: var(--text-body);
     text-decoration: none;
-  color: var(--fg);
-  
-  font-weight: 500;
+    color: var(--color-ink);
+    font-weight: 500;
   }
 }
 .loader {
@@ -304,7 +332,7 @@ nav {
       fill: none;
     }
     .loader .dash .path {
-      stroke: rgba(17, 16, 16, 0.1);
+      stroke: color-mix(in srgb, var(--color-ink) 12%, transparent);
       
       stroke-linecap: round;
       pathLength: 360;
@@ -314,10 +342,10 @@ nav {
       transition: fill 0.6s ease;
     }
     .logocontainer:hover .path:not(.dash-normal):not(.dash-reverse) {
-  fill: rgba(252, 228, 228, 0.7);
+  fill: color-mix(in srgb, var(--color-white) 85%, transparent);
 }
     .loader:hover line {
-      stroke: rgba(10, 24, 33, 0.6);
+      stroke: color-mix(in srgb, var(--color-primary-dark) 60%, transparent);
      
       stroke-linecap: round;
       pathLength: 360;
@@ -331,7 +359,7 @@ nav {
 .logocontainer:hover circle {
   opacity: 0;
    transition: opacity 2s ease;
-  stroke: rgba(214, 225, 233, 0.6);
+  stroke: color-mix(in srgb, var(--color-primary-soft) 60%, transparent);
 }
 
     /* Normal direction (left to right) */
@@ -404,7 +432,7 @@ nav {
     align-items: center;
     justify-content: center;
     border-radius: 0.5rem;
-    background: rgba(21, 45, 67, 0);
+    background: color-mix(in srgb, var(--color-primary) 0%, transparent);
     text-decoration: none;
     transition: background-color 250ms ease, border-radius 350ms ease;
   }
@@ -426,11 +454,11 @@ nav {
     gap: 0.75rem;
     white-space: nowrap;
     border-radius: 999px;
-    padding: 0.55rem 1.1rem;
-    font-size: 0.875rem;
+    padding: 0.5rem 1.25rem;
+    font-size: var(--text-body-sm);
     font-weight: 500;
     color: var(--color-primary);
-    background-color: rgba(255, 255, 255, 0.9);
+    background-color: color-mix(in srgb, var(--color-white) 92%, transparent);
     opacity: 0;
     scale: 0.96;
     pointer-events: none;
@@ -470,7 +498,7 @@ nav {
   @media (hover: hover) and (pointer: fine) {
     .project-media-overlay:hover,
     .project-media-overlay:focus-visible {
-      background: rgba(21, 45, 67, 0.08);
+      background: color-mix(in srgb, var(--color-primary) 8%, transparent);
     }
 
     .project-media-overlay:hover .project-media-cta {

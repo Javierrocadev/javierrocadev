@@ -20,11 +20,11 @@ const label = lang === 'es' ? 'Volver arriba' : 'Back to top';
     place-items: center;
     width: 48px;
     height: 48px;
-    border: 1px solid var(--color-grey2);
+    border: 1px solid var(--color-border-strong);
     border-radius: 50%;
-    background: white;
+    background: var(--color-white);
     color: var(--color-primary);
-    box-shadow: 0 4px 16px rgb(21 45 67 / 12%);
+    box-shadow: 0 4px 16px color-mix(in srgb, var(--color-primary) 12%, transparent);
     cursor: pointer;
     opacity: 0;
     visibility: hidden;
@@ -38,7 +38,7 @@ const label = lang === 'es' ? 'Volver arriba' : 'Back to top';
     button::before { content: ""; position: absolute; inset: -12px; border-radius: 50%; }
     svg { width: 28px; height: 28px; }
   }
-  @media (hover: hover) { button:hover { transform: translateY(-3px); background-color: #1f2937; color: white; } }
+  @media (hover: hover) { button:hover { transform: translateY(-3px); background-color: var(--color-primary); color: var(--color-white); } }
   @media (min-width: 1024px) { button { right: 32px; bottom: calc(44px + env(safe-area-inset-bottom)); } }
   @media (prefers-reduced-motion: reduce) { button { transition: none; } }
 </style>

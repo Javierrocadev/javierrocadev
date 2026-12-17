@@ -41,15 +41,16 @@ const labels = lang === 'es' ? {
 };
 ---
 
-<main class="bg-white text-gray-900 px-6 lg:px-10 pt-48 md:pt-[350px] pb-24" data-project-list>
+<main class="bg-white text-ink px-6 lg:px-10 pt-36 md:pt-56 pb-20 lg:pb-24" data-project-list>
+  <div class="mx-auto max-w-[90rem]">
   <header class="max-w-3xl mb-12 md:mb-16">
-    <h1 class="text-h1 font-light leading-[120%]">
+    <h1 class="text-h1 font-light">
       <span class="text-primary/90">{labels.title}</span>{' '}{labels.title2}
     </h1>
-    <p class="text-lg font-light text-gray-600 mt-6">{labels.intro}</p>
+    <p class="text-body font-light text-ink-secondary mt-6">{labels.intro}</p>
   </header>
 
-  <div role="group" aria-label={labels.filter} class="flex flex-wrap gap-3 mb-8" data-project-filters>
+  <div role="group" aria-label={labels.filter} class="flex flex-wrap gap-3 mb-10" data-project-filters>
     <button type="button" class="project-filter" data-project-filter="" aria-pressed="true">{labels.all}</button>
     <button type="button" class="project-filter" data-project-featured aria-pressed="false">{labels.featured}</button>
     {categories.map((category) => (
@@ -66,19 +67,19 @@ const labels = lang === 'es' ? {
 
   <div data-project-results>
     {projects.map((project, index) => (
-      <article class="project-row border-t border-gray-200"
+      <article class="project-row border-t border-border"
         data-project-row data-featured={String(project.featured)} data-categories={JSON.stringify(project.categories.map((category) => category.id))}
         aria-labelledby={`project-title-${index}`}>
         <div class="project-content min-w-0">
-          <h2 id={`project-title-${index}`} class="text-2xl font-light text-primary leading-tight break-words">{project.title}</h2>
+          <h2 id={`project-title-${index}`} class="text-h3 font-light text-primary break-words">{project.title}</h2>
           {project.categories.length > 0 && (
             <ul class="flex flex-wrap gap-2 mt-3" aria-label={labels.tags}>
               {project.categories.map((category) => (
-                <li class="rounded-full bg-primary/5 px-3 py-1 text-xs font-medium text-primary">{category.title}</li>
+                <li class="rounded-full bg-primary/5 px-3 py-1 text-caption font-medium text-primary">{category.title}</li>
               ))}
             </ul>
           )}
-          <p class="text-lg font-light text-gray-600 leading-relaxed whitespace-pre-line mt-3">{project.description}</p>
+          <p class="text-body font-light text-ink-secondary whitespace-pre-line mt-3">{project.description}</p>
           {project.url && (
             <a class="project-button mt-4" href={project.url} target="_blank" rel="noopener noreferrer">
               {labels.view}
@@ -139,23 +140,24 @@ const labels = lang === 'es' ? {
     ))}
   </div>
 
-  <p class="text-lg font-light text-gray-600 border-t border-gray-200 py-16" data-project-empty hidden={projects.length > 0}>
+  <p class="text-body font-light text-ink-secondary border-t border-border py-16" data-project-empty hidden={projects.length > 0}>
     {projects.length > 0 ? labels.empty : labels.noProjects}
   </p>
+  </div>
 </main>
 
 <style>
   .project-filter {
-    border: 1px solid var(--color-grey2);
+    border: 1px solid var(--color-border-strong);
     border-radius: 999px;
-    padding: 0.65rem 1.25rem;
-    font-size: 0.875rem;
+    padding: 0.5rem 1.25rem;
+    font-size: var(--text-body-sm);
     cursor: pointer;
     color: var(--color-primary);
     transition: background-color 200ms, border-color 200ms, color 200ms;
   }
   .project-filter:hover { border-color: var(--color-primary); }
-  .project-filter[aria-pressed="true"] { background: var(--color-primary); border-color: var(--color-primary); color: white; }
+  .project-filter[aria-pressed="true"] { background: var(--color-primary); border-color: var(--color-primary); color: var(--color-white); }
   .project-button {
     display: inline-flex;
     align-items: center;
@@ -163,13 +165,13 @@ const labels = lang === 'es' ? {
     gap: 0.75rem;
     border: 1px solid var(--color-primary);
     border-radius: 999px;
-    padding: 0.55rem 1.1rem;
-    font-size: 0.875rem;
+    padding: 0.5rem 1.25rem;
+    font-size: var(--text-body-sm);
     font-weight: 500;
     color: var(--color-primary);
     transition: background-color 200ms, color 200ms;
   }
-  .project-button:hover { background: var(--color-primary); color: white; }
+  .project-button:hover { background: var(--color-primary); color: var(--color-white); }
   .project-filter:focus-visible, .project-button:focus-visible { outline: 2px solid var(--color-primary); outline-offset: 4px; }
   .project-row {
     display: grid;

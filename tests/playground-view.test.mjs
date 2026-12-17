@@ -647,3 +647,10 @@ test('gallery cards center their natural-size media within each grid row', () =>
   assert.match(component, /playground-media-stage relative w-full overflow-hidden/);
   assert.match(component, /playground-media block h-auto w-full/g);
 });
+
+test('live-preview overlay button is disabled by enableLivePreview while media and external branches stay intact', () => {
+  const component = read('../src/components/Sections/PlaygroundList.astro');
+  assert.match(component, /const enableLivePreview = false;/);
+  assert.match(component, /const showLivePreviewButton = itemHasCode && enableLivePreview;/);
+  assert.match(component, /\{showLivePreviewButton \? \([\s\S]*?data-open-mode="preview"[\s\S]*?\) : !itemHasCode && !external \? \([\s\S]*?data-open-mode="media"[\s\S]*?\) : !itemHasCode && external \? \([\s\S]*?<a[\s\S]*?target="_blank"[\s\S]*?\) : null\}/);
+});

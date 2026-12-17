@@ -14,14 +14,14 @@ const currentYear = new Date().getFullYear();
   id="contact"
   data-footer-cta
   aria-labelledby="footer-cta-title"
-  class="container-pattern pt-64 pb-10 px-6 lg:px-10 bg-neutral-800 text-primary"
+  class="container-pattern pt-24 lg:pt-32 pb-10 px-6 lg:px-10 bg-white text-primary"
 >
-  <div class="mx-auto group">
+  <div class="mx-auto max-w-[90rem] group">
     <div class="max-w-7xl">
       <div class="md:max-w-[45%] w-full">
         <h2
           id="footer-cta-title"
-          class="text-[2.25rem] sm:text-h1 font-light leading-[120%] text-primary"
+          class="text-h1 font-light text-primary"
         >
           {t('footer.title.part1')}{' '}
           <span class="text-primary/70">{t('footer.title.highlight')}</span>{t('footer.title.part2')}
@@ -31,7 +31,7 @@ const currentYear = new Date().getFullYear();
 
     <div class="mt-4 flex flex-col md:flex-row md:items-end justify-between gap-10 md:gap-8">
       <div class="min-w-0">
-        <p class="max-w-xl text-lg font-light leading-relaxed text-primary/80">
+        <p class="max-w-xl text-body font-light text-primary/80">
           {t('footer.subtitle')}
         </p>
 
@@ -39,7 +39,7 @@ const currentYear = new Date().getFullYear();
           <div class="relative inline-flex max-w-full">
             <button
               type="button"
-              class="footer-copy-btn inline-flex items-center gap-2.5 rounded-full bg-primary px-5 sm:px-6 py-3 text-sm sm:text-base font-medium text-white transition-all duration-200 hover:bg-[#0f2234] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary max-w-full cursor-pointer"
+              class="footer-copy-btn inline-flex items-center gap-2.5 rounded-full bg-primary px-5 sm:px-6 py-3 text-body-sm sm:text-body font-medium text-white transition-all duration-200 hover:bg-primary-dark focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary max-w-full cursor-pointer"
               data-copy-email={email}
               aria-label={t('footer.copyEmail')}
               data-success={t('footer.copied')}
@@ -72,14 +72,14 @@ const currentYear = new Date().getFullYear();
                 stroke-width="2.2"
                 stroke-linecap="round"
                 stroke-linejoin="round"
-                class="check-icon shrink-0 text-emerald-400"
+                class="check-icon shrink-0 text-success"
                 aria-hidden="true"
               >
                 <path d="M20 6 9 17l-5-5"></path>
               </svg>
             </button>
             <span
-              class="footer-copied-msg absolute left-0 top-full mt-2 whitespace-nowrap text-xs font-medium text-emerald-700 pointer-events-none opacity-0 transition-opacity duration-200"
+              class="footer-copied-msg absolute left-0 top-full mt-2 whitespace-nowrap text-caption font-medium text-success-dark pointer-events-none opacity-0 transition-opacity duration-200"
               aria-hidden="true"
             >
               {t('footer.copied')}
@@ -90,7 +90,7 @@ const currentYear = new Date().getFullYear();
             href="https://www.linkedin.com/in/javierrocap/"
             target="_blank"
             rel="noopener noreferrer"
-            class="inline-flex items-center gap-2 rounded-full border border-primary/25 bg-white px-5 py-3 text-sm sm:text-base font-medium text-primary transition-colors hover:border-primary hover:bg-primary hover:text-white focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary"
+            class="inline-flex items-center gap-2 rounded-full border border-primary/25 bg-white px-5 py-3 text-body-sm sm:text-body font-medium text-primary transition-colors hover:border-primary hover:bg-primary hover:text-white focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary"
           >
             <span>{t('footer.linkedin')}</span>
             <svg
@@ -113,35 +113,35 @@ const currentYear = new Date().getFullYear();
         </div>
       </div>
 
-      <div class="flex justify-start md:justify-end shrink-0">
+      <div class="flex justify-end shrink-0">
         <a
           href="https://www.linkedin.com/in/javierrocap/"
           target="_blank"
           rel="noopener noreferrer"
           aria-label={t('footer.linkedin')}
-          class="block text-center border text-gray-50 duration-900 relative cursor-pointer overflow-hidden h-fit w-56 rounded-md bg-orange-50 p-2 font-extrabold group-hover:bg-neutral-800 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary"
+          class="block text-center border border-border text-primary duration-900 relative cursor-pointer overflow-hidden h-fit w-56 rounded-md bg-primary-tint p-2 font-extrabold group-hover:bg-primary-dark focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary"
         >
           <div
-            class="absolute group-hover:-top-1 group-hover:-right-2 w-16 h-16 rounded-full group-hover:scale-150 duration-700 right-12 top-12 group-hover:blur-sm bg-sky-800 z-0 mobile-bubble-1"
+            class="absolute group-hover:-top-1 group-hover:-right-2 w-16 h-16 rounded-full group-hover:scale-150 duration-700 right-12 top-12 group-hover:blur-sm bg-primary/80 z-0 mobile-bubble-1"
           >
           </div>
           <div
-            class="absolute group-hover:-top-1 group-hover:-right-2 w-12 h-12 rounded-full group-hover:scale-150 duration-700 right-20 -top-6 group-hover:blur-sm bg-sky-800 z-0 mobile-bubble-2"
+            class="absolute group-hover:-top-1 group-hover:-right-2 w-12 h-12 rounded-full group-hover:scale-150 duration-700 right-20 -top-6 group-hover:blur-sm bg-primary/80 z-0 mobile-bubble-2"
           >
           </div>
           <div
-            class="absolute group-hover:-top-1 group-hover:-right-2 w-8 h-8 rounded-full group-hover:scale-150 duration-700 right-32 top-6 group-hover:blur-sm bg-sky-800 z-0 mobile-bubble-3"
+            class="absolute group-hover:-top-1 group-hover:-right-2 w-8 h-8 rounded-full group-hover:scale-150 duration-700 right-32 top-6 group-hover:blur-sm bg-primary/80 z-0 mobile-bubble-3"
           >
           </div>
           <div
-            class="absolute group-hover:-top-1 group-hover:-right-2 w-4 h-4 rounded-full group-hover:scale-150 duration-700 right-2 top-12 group-hover:blur-sm bg-sky-700 z-0 mobile-bubble-4"
+            class="absolute group-hover:-top-1 group-hover:-right-2 w-4 h-4 rounded-full group-hover:scale-150 duration-700 right-2 top-12 group-hover:blur-sm bg-primary-mid z-0 mobile-bubble-4"
           >
           </div>
 
           <div class="relative inline-block">
             <svg
               aria-hidden="true"
-              class="w-28 h-auto mt-4 fill-[#323132] group-hover:fill-white z-10 relative group-hover:translate-x-6 transition-all duration-700 mobile-arrow icon icon-tabler icons-tabler-filled icon-tabler-arrow-big-right-lines"
+              class="w-28 h-auto mt-4 fill-primary group-hover:fill-white z-10 relative group-hover:translate-x-6 transition-all duration-700 mobile-arrow icon icon-tabler icons-tabler-filled icon-tabler-arrow-big-right-lines"
               xmlns="http://www.w3.org/2000/svg"
               width="24"
               height="24"
@@ -169,7 +169,7 @@ const currentYear = new Date().getFullYear();
     </div>
 
     <div
-      class="mt-16 md:mt-24 pt-7 border-t border-gray-200/80 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 text-sm text-gray-500 pr-16 sm:pr-20"
+      class="mt-16 md:mt-24 pt-7 border-t border-border flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 text-body-sm text-ink-muted pr-16 sm:pr-20"
     >
       <p>&copy; {currentYear} Javierrocadev</p>
       <div class="flex items-center gap-6">
@@ -212,7 +212,7 @@ const currentYear = new Date().getFullYear();
         rgba(255, 255, 255, 1) 0%,
         rgba(255, 255, 255, 0) 70%
       ),
-      repeating-radial-gradient(#f3f5f0 80%, #d7e3fc 90%, #b6b6bb 90%);
+      repeating-radial-gradient(var(--color-surface) 80%, var(--color-primary-soft) 90%, var(--color-border) 90%);
     background-size: 100% 100%, 65px 65px;
     background-position: 0 0, 0 0;
   }
@@ -222,7 +222,7 @@ const currentYear = new Date().getFullYear();
   }
 
   .footer-copy-btn.is-copied {
-    box-shadow: 0 0 0 2px rgba(16, 185, 129, 0.28);
+    box-shadow: 0 0 0 2px color-mix(in srgb, var(--color-success) 28%, transparent);
   }
 
   .footer-copy-btn.is-copied .copy-icon {

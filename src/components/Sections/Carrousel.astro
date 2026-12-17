@@ -17,6 +17,10 @@ const t = useTranslations(lang);
             user-select: none;
             touch-action: pan-y; /* Permite desplazamiento vertical normal */
             -webkit-tap-highlight-color: transparent;
+            cursor: grab;
+        }
+        .keen-slider.is-dragging {
+            cursor: grabbing;
         }
         .keen-slider__slide {
             min-width: 0;
@@ -27,11 +31,11 @@ const t = useTranslations(lang);
         /* Estilos de Botones (Conservando el comportamiento hover/disabled del usuario) */
         .arrow {
             transition: background-color 0.2s, color 0.2s, opacity 0.2s;
-            /* Clases directas aplicadas en el HTML: text-black border border-grey2 rounded-full w-10 h-10 flex items-center justify-center */
+            /* Clases directas aplicadas en el HTML: text-primary border border-border-strong rounded-full w-10 h-10 flex items-center justify-center */
         }
         .arrow:hover:not(:disabled) {
-            background-color: #1f2937; /* hover:bg-black */
-            color: white; /* hover:text-white */
+            background-color: var(--color-primary);
+            color: var(--color-white);
         }
         .arrow:disabled {
             opacity: 0.3; /* disabled:opacity-30 */
@@ -40,23 +44,23 @@ const t = useTranslations(lang);
 
         /* Aplicación de las clases de borde del usuario (simulando los colores mapeados) */
         .border-grey-line {
-            border-color: #e5e7eb;
+            border-color: var(--color-border);
         }
 
     </style>
- <section class="bg-white text-gray-900 py-20  px-6 lg:px-10">
-        <div class="mx-auto">
+ <section class="bg-white text-ink py-20 lg:py-24 px-6 lg:px-10">
+        <div class="mx-auto max-w-[90rem]">
             <!-- Título y Navegación del Carrusel -->
             <div class="flex flex-col sm:flex-row justify-between items-start sm:items-end mb-10 md:mb-16 space-y-4 sm:space-y-0">
                 <div class="max-w-xl">
                     <!-- Usando clases Tailwind que simulan h4 y body del usuario -->
-                    <h2 class="text-3xl font-light mb-4">{t('carousel.title')}</h2>
-                    <p class="text-lg font-light text-gray-600">
+                    <h2 class="text-h2 font-light mb-4">{t('carousel.title')}</h2>
+                    <p class="text-body font-light text-ink-secondary">
                        {t('carousel.text')}
                     </p>
                     <a
                         href={lang === "es" ? "/playground" : "/en/playground"}
-                        class="inline-flex items-center gap-3 mt-6 rounded-full border border-primary px-5 py-3 text-sm font-medium text-primary transition-colors hover:bg-primary hover:text-white focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary motion-reduce:transition-none"
+                        class="inline-flex items-center gap-3 mt-6 rounded-full border border-primary px-5 py-3 text-body-sm font-medium text-primary transition-colors hover:bg-primary hover:text-white focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary motion-reduce:transition-none"
                     >
                         {t('carousel.cta')}
                         <svg
@@ -74,18 +78,18 @@ const t = useTranslations(lang);
                 </div>
             
                 <!-- Botones de Navegación del Carrusel -->
-                <div class="flex gap-2.5 mt-4 sm:mt-0">
+                <div class="flex gap-2.5 mt-4 sm:mt-0 self-end sm:self-auto">
                     <button 
                         id="arrow-left" 
                         aria-label="Anterior" 
-                        class="arrow text-black border border-grey2 rounded-full w-10 h-10 flex items-center justify-center"
+                        class="arrow text-primary border border-border-strong rounded-full w-10 h-10 flex items-center justify-center"
                     >
                         <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"></polyline></svg>
                     </button>
                     <button 
                         id="arrow-right" 
                         aria-label="Siguiente" 
-                        class="arrow text-black border border-grey2 rounded-full w-10 h-10 flex items-center justify-center"
+                        class="arrow text-primary border border-border-strong rounded-full w-10 h-10 flex items-center justify-center"
                     >
                         <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"></polyline></svg>
                     </button>
@@ -94,7 +98,7 @@ const t = useTranslations(lang);
         </div>
 
         <!-- Contenedor del Keen Slider -->
-        <div class="overflow-hidden  mx-auto">
+        <div class="overflow-hidden mx-auto max-w-[90rem]">
             <div id="keen-slider" class="keen-slider min-h-[120px]">
                 <!-- Slides inyectados por JS -->
             </div>
@@ -156,7 +160,7 @@ function createSlides(techArray) {
         
         // Define el SVG de la flecha
         const arrowSvg = `
-            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-6 h-6 text-neutral-100 transition-transform duration-300 group-hover:translate-x-1 group-hover:-translate-y-1">
+            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-6 h-6 text-white transition-transform duration-300 group-hover:translate-x-1 group-hover:-translate-y-1">
                 <line x1="7" y1="17" x2="17" y2="7"></line>
                 <polyline points="7 7 17 7 17 17"></polyline>
             </svg>
@@ -168,17 +172,17 @@ function createSlides(techArray) {
                 <div class="relative py-8 px-6 h-full flex flex-col items-center justify-center text-center rounded-xl group overflow-hidden">
                     
                     <div 
-                        class="absolute inset-0 duration-1000 opacity-0 transition-all bg-gradient-to-br from-indigo-500 via-pink-500 to-yellow-400 rounded-xl blur-lg filter group-hover:opacity-10 group-hover:duration-200 z-20 pointer-events-none"
+                        class="absolute inset-0 duration-1000 opacity-0 transition-all bg-gradient-to-br from-primary-tint via-primary-soft to-primary/20 rounded-xl blur-lg filter group-hover:opacity-25 group-hover:duration-200 z-20 pointer-events-none"
                     ></div>
 
-                    <div class="pointer-events-none absolute top-2 right-2 p-2 bg-neutral-800 rounded-full transition-all duration-300 opacity-0 group-hover:opacity-100 z-10">
+                    <div class="pointer-events-none absolute top-2 right-2 p-2 bg-primary rounded-full transition-all duration-300 opacity-0 group-hover:opacity-100 z-10">
                         ${arrowSvg}
                     </div>
 
-                    <a href="${tech.name}" target="_blank" rel="noreferrer noopener" class="w-full h-full flex flex-col items-center justify-center relative z-0">
+                    <a href="${tech.name}" target="_blank" rel="noreferrer noopener" draggable="false" class="w-full h-full flex flex-col items-center justify-center relative z-0">
                         
                         <div class="mb-3 w-auto h-auto flex items-center justify-center transition-all duration-300">
-                             <img src="${imageUrl}" alt="${tech.name}" loading="lazy" decoding="async" class="w-full h-full rounded-xl object-contain group-hover:scale-[1.03] transition-transform duration-300" />
+                             <img src="${imageUrl}" alt="${tech.name}" loading="lazy" decoding="async" draggable="false" class="w-full h-full rounded-xl object-contain group-hover:scale-[1.03] transition-transform duration-300" />
                         </div>
                         
                         </a>
@@ -193,21 +197,42 @@ function createSlides(techArray) {
         // --- Inicialización y Lógica de Marquee Continuo ---
         const animation = { duration: 25000, easing: (t) => t };
         let isCarouselVisible = false;
+        let isDragging = false;
+        let resumeAfterInteraction = false;
+        let resumeTimeout;
+
+        function clearResumeTimeout() {
+            if (resumeTimeout !== undefined) {
+                clearTimeout(resumeTimeout);
+                resumeTimeout = undefined;
+            }
+        }
 
         function startMarquee(s) {
-            if (!isCarouselVisible || document.hidden) return;
+            if (!isCarouselVisible || document.hidden || isDragging) return;
+            clearResumeTimeout();
             s.moveToIdx(s.track.details.abs + 5, true, animation);
         }
 
         function stopMarquee(s) {
+            clearResumeTimeout();
             s.animator.stop();
+        }
+
+        function scheduleMarqueeResume(s) {
+            clearResumeTimeout();
+            resumeTimeout = window.setTimeout(() => {
+                resumeTimeout = undefined;
+                startMarquee(s);
+            }, 800);
         }
 
         const slider = new KeenSlider(
             sliderElement,
             {
                 loop: true,
-                drag: false,
+                drag: true,
+                mode: "free",
                 perView: 2.5, 
                 spacing: 0,
                 breakpoints: {
@@ -226,9 +251,29 @@ function createSlides(techArray) {
                     startMarquee(s);
                 },
                 updated(s) {
-                    startMarquee(s);
+                    if (!isDragging) startMarquee(s);
+                },
+                dragStarted(s) {
+                    isDragging = true;
+                    resumeAfterInteraction = true;
+                    stopMarquee(s);
+                    sliderElement.classList.add("is-dragging");
+                },
+                dragEnded(s) {
+                    isDragging = false;
+                    sliderElement.classList.remove("is-dragging");
+                    if (!s.animator.active) {
+                        resumeAfterInteraction = false;
+                        scheduleMarqueeResume(s);
+                    }
                 },
                 animationEnded(s) {
+                    if (isDragging) return;
+                    if (resumeAfterInteraction) {
+                        resumeAfterInteraction = false;
+                        scheduleMarqueeResume(s);
+                        return;
+                    }
                     startMarquee(s);
                 },
             }
@@ -264,16 +309,22 @@ function createSlides(techArray) {
         // Lógica de navegación con botones 
         if (arrowLeft && slider.track) {
             arrowLeft.addEventListener("click", () => {
+                resumeAfterInteraction = true;
+                clearResumeTimeout();
                 slider.moveToIdx(slider.track.details.abs - 1, true, { duration: 500, easing: (t) => t });
             }, { signal: controller.signal });
         }
         if (arrowRight && slider.track) {
             arrowRight.addEventListener("click", () => {
+                resumeAfterInteraction = true;
+                clearResumeTimeout();
                 slider.moveToIdx(slider.track.details.abs + 1, true, { duration: 500, easing: (t) => t });
             }, { signal: controller.signal });
         }
 
         cleanupCarousel = () => {
+            clearResumeTimeout();
+            sliderElement.classList.remove("is-dragging");
             controller.abort();
             visibilityObserver.disconnect();
             slider.destroy();

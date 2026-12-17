@@ -8,10 +8,10 @@ const {animate = true, compact = false} = Astro.props;
 ---
 <div
           data-animate={animate ? 'true' : 'false'}
-          class={`logocontainer h-full group relative rounded-2xl bg-[#214567] p-0.5 shadow-[0px_2px_5px_#e1e1e1] ${animate ? 'hover:shadow-md hover:scale-95 hover:rotate-2' : ''} transition-all duration-300`}
+          class={`logocontainer h-full group relative rounded-2xl bg-primary p-0.5 shadow-sm ${animate ? 'hover:shadow-md hover:scale-95 hover:rotate-2' : ''} transition-all duration-300`}
         >
           <div
-            class="relative h-full w-full aspect-video overflow-hidden rounded-xl p-4 shadow-[0px_0px_4px_#d3d3d3]"
+            class="relative h-full w-full aspect-video overflow-hidden rounded-xl p-4 ring-1 ring-white/15"
           >
         
             <div
@@ -19,13 +19,13 @@ const {animate = true, compact = false} = Astro.props;
             >
             
               <div
-                class="absolute z-20 w-full h-full top-0 left-0 rounded-2xl bg-[#00244d] opacity-0 group-hover:opacity-100 blur-3xl transition-opacity duration-500 pointer-events-none"
+                class="absolute z-20 w-full h-full top-0 left-0 rounded-2xl bg-primary-dark opacity-0 group-hover:opacity-100 blur-3xl transition-opacity duration-500 pointer-events-none"
               >
               </div>
 
               
 
-              <div class={`relative z-30 ${compact ? 'w-full p-4' : 'p-6 lg:44 xl:p-24'}`}>
+              <div class={`relative z-30 ${compact ? 'w-full p-4' : 'p-6 lg:p-16 xl:p-24'}`}>
                 <svg
                   width="28"
                   height="16"
@@ -172,7 +172,7 @@ const {animate = true, compact = false} = Astro.props;
     fill: none;
   }
   .loader .dash .path {
-    stroke: rgba(255, 255, 255, 0.1);
+    stroke: color-mix(in srgb, var(--color-white) 10%, transparent);
 
     stroke-linecap: round;
     pathlength: 360;
@@ -182,10 +182,10 @@ const {animate = true, compact = false} = Astro.props;
     transition: fill 0.6s ease;
   }
   .logocontainer:hover .path:not(.dash-normal):not(.dash-reverse) {
-    fill: rgba(252, 228, 228, 0.7);
+    fill: color-mix(in srgb, var(--color-white) 85%, transparent);
   }
   .loader:hover line {
-    stroke: rgba(10, 24, 33, 0.6);
+    stroke: color-mix(in srgb, var(--color-primary-dark) 60%, transparent);
 
     stroke-linecap: round;
     pathlength: 360;
@@ -199,7 +199,7 @@ const {animate = true, compact = false} = Astro.props;
   .logocontainer:hover circle {
     opacity: 0;
     transition: opacity 2s ease;
-    stroke: rgba(214, 225, 233, 0.6);
+    stroke: color-mix(in srgb, var(--color-primary-soft) 60%, transparent);
   }
 
 

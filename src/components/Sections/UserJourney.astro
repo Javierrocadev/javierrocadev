@@ -5,14 +5,14 @@ import { useTranslations } from "../../i18n/utils";
 const t = useTranslations(lang);
 ---
 
-<section class="bg-white text-black py-20 px-6 lg:px-4">
-  <div class="mx-auto">
+<section class="bg-white text-ink py-20 lg:py-24 px-6 lg:px-10">
+  <div class="mx-auto max-w-[90rem]">
     <div class="max-w-2xl mb-12 mx-auto text-center">
-      <h2 class="text-3xl font-light mb-4">
+      <h2 class="text-h2 font-light mb-4">
         {t("userJourney.title.1")}
         <span class="text-primary/70">{t("userJourney.title.2")}</span>
       </h2>
-      <p class="text-lg font-light text-gray-600">
+      <p class="text-body font-light text-ink-secondary">
         {t("userJourney.desc")}
       </p>
       <!-- Stepper visual que refleja los 4 pasos -->
@@ -21,9 +21,9 @@ const t = useTranslations(lang);
         aria-hidden="true"
       >
         <div data-dot="1" class="h-2 w-2 rounded-full"></div>
-        <div class="h-px w-8 bg-slate-200"></div>
+        <div class="h-px w-8 bg-border"></div>
         <div data-dot="2" class="h-2 w-2 rounded-full"></div>
-        <div class="h-px w-8 bg-slate-200"></div>
+        <div class="h-px w-8 bg-border"></div>
         <div data-dot="3" class="h-2 w-2 rounded-full"></div>
       </div>
 
@@ -36,12 +36,12 @@ const t = useTranslations(lang);
 
     <div
       id="user-journey-grid"
-      class="relative grid grid-cols-1 md:grid-cols-3 gap-px bg-gray-200 rounded-xl overflow-hidden"
+      class="relative grid grid-cols-1 md:grid-cols-3 gap-px bg-border rounded-xl overflow-hidden"
     >
       <div
         id="hover-highlight"
         class="absolute pointer-events-none transition-all duration-300 ease-out rounded-xl opacity-0 z-0"
-        style="background: linear-gradient(to right, rgb(235, 242, 252) 0%, transparent 70%);"
+        style="background: linear-gradient(to right, var(--color-primary-tint) 0%, transparent 70%);"
       >
       </div>
       <div
@@ -49,18 +49,18 @@ const t = useTranslations(lang);
         class="bg-white p-10 flex flex-col gap-4 group relative overflow-hidden transition-shadow duration-300 hover:shadow-lg z-10"
       >
         <div
-          class="absolute -top-28 -right-28 w-72 h-72 rounded-bl-full bg-[#EDF3FC] blur-3xl translate-x-full -translate-y-full group-hover:translate-x-0 group-hover:translate-y-0 transition-transform duration-700 ease-out"
+          class="absolute -top-28 -right-28 w-72 h-72 rounded-bl-full bg-primary-tint blur-3xl translate-x-full -translate-y-full group-hover:translate-x-0 group-hover:translate-y-0 transition-transform duration-700 ease-out"
         >
         </div>
         <span
-          class="relative z-10 text-xs font-medium tracking-widest text-gray-400 group-hover:text-primary uppercase transition-colors duration-300"
+          class="relative z-10 text-caption font-medium tracking-widest text-ink-subtle group-hover:text-primary uppercase transition-colors duration-300"
           >{t("userJourney.card1.tag")}</span
         >
-        <h3 class="relative z-10 text-2xl font-light text-black">
+        <h3 class="relative z-10 text-h3 font-light text-ink">
           {t("userJourney.card1.title")}
         </h3>
         <p
-          class="relative z-10 text-base font-light text-gray-600 leading-relaxed"
+          class="relative z-10 text-body font-light text-ink-secondary"
         >
           {t("userJourney.card1.desc")}
         </p>
@@ -71,18 +71,18 @@ const t = useTranslations(lang);
         class="bg-white p-10 flex flex-col gap-4 group relative overflow-hidden transition-shadow duration-300 hover:shadow-lg z-10"
       >
         <div
-          class="absolute -top-28 left-0 w-full h-56 rounded-b-full bg-[#EDF3FC] blur-3xl -translate-y-full group-hover:translate-y-0 transition-transform duration-700 ease-out"
+          class="absolute -top-28 left-0 w-full h-56 rounded-b-full bg-primary-tint blur-3xl -translate-y-full group-hover:translate-y-0 transition-transform duration-700 ease-out"
         >
         </div>
         <span
-          class="relative z-10 text-xs font-medium tracking-widest text-gray-400 group-hover:text-primary uppercase transition-colors duration-300"
+          class="relative z-10 text-caption font-medium tracking-widest text-ink-subtle group-hover:text-primary uppercase transition-colors duration-300"
           >{t("userJourney.card2.tag")}</span
         >
-        <h3 class="relative z-10 text-2xl font-light text-black">
+        <h3 class="relative z-10 text-h3 font-light text-ink">
           {t("userJourney.card2.title")}
         </h3>
         <p
-          class="relative z-10 text-base font-light text-gray-600 leading-relaxed"
+          class="relative z-10 text-body font-light text-ink-secondary"
         >
           {t("userJourney.card2.desc")}
         </p>
@@ -93,18 +93,18 @@ const t = useTranslations(lang);
         class="bg-white p-10 flex flex-col gap-4 group relative overflow-hidden transition-shadow duration-300 hover:shadow-lg z-10"
       >
         <div
-          class="absolute -top-28 -left-28 w-72 h-72 rounded-br-full bg-[#EDF3FC] blur-3xl -translate-x-full -translate-y-full group-hover:translate-x-0 group-hover:translate-y-0 transition-transform duration-700 ease-out"
+          class="absolute -top-28 -left-28 w-72 h-72 rounded-br-full bg-primary-tint blur-3xl -translate-x-full -translate-y-full group-hover:translate-x-0 group-hover:translate-y-0 transition-transform duration-700 ease-out"
         >
         </div>
         <span
-          class="relative z-10 text-xs font-medium tracking-widest text-gray-400 group-hover:text-primary uppercase transition-colors duration-300"
+          class="relative z-10 text-caption font-medium tracking-widest text-ink-subtle group-hover:text-primary uppercase transition-colors duration-300"
           >{t("userJourney.card3.tag")}</span
         >
-        <h3 class="relative z-10 text-2xl font-light text-black">
+        <h3 class="relative z-10 text-h3 font-light text-ink">
           {t("userJourney.card3.title")}
         </h3>
         <p
-          class="relative z-10 text-base font-light text-gray-600 leading-relaxed"
+          class="relative z-10 text-body font-light text-ink-secondary"
         >
           {t("userJourney.card3.desc")}
         </p>
@@ -115,13 +115,13 @@ const t = useTranslations(lang);
 
 <style>
   [data-dot] {
-    background-color: #cbd5e1;
+    background-color: var(--color-border-strong);
     transition: background-color 0.3s;
   }
   section:has([data-card="1"]:hover) [data-dot="1"],
   section:has([data-card="2"]:hover) [data-dot="2"],
   section:has([data-card="3"]:hover) [data-dot="3"] {
-    background-color: rgb(21 45 67);
+    background-color: var(--color-primary);
   }
 </style>
 

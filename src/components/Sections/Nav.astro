@@ -2,7 +2,8 @@
 import { getLangFromUrl, useTranslations } from "../../i18n/utils";
 
 const currentLang = getLangFromUrl(Astro.url);
-const currentPath = Astro.url.pathname.replace(/^\/en(?=\/|$)/, "") || "/";
+const currentPath =
+  Astro.url.pathname.replace(/^\/en(?=\/|$)/, "").replace(/\/+$/, "") || "/";
 
 const isActive = (path: string) => currentPath === path;
 
@@ -27,9 +28,9 @@ const t = useTranslations(lang);
 <style>
   .lang-button {
     padding: 0.25rem 0.5rem;
-    border: 1px solid #e5e7eb;
+    border: 1px solid var(--color-border);
     border-radius: 0.25rem;
-    font-size: 0.75rem;
+    font-size: var(--text-caption);
     text-decoration: none;
     color: inherit;
     transition: all 0.2s ease;
@@ -67,8 +68,8 @@ const t = useTranslations(lang);
 
             <path
               class="path"
-              stroke="rgba(33,69,103,0.1)"
-              fill="#171717"
+              stroke="color-mix(in srgb, var(--color-primary) 12%, transparent)"
+              fill="var(--color-ink)"
               d="M13.0908 1.65039V14.1162C13.0755 14.1274 13.0583 14.1404 13.0391 14.1543C12.9546 14.2153 12.8337 14.3015 12.6895 14.3984C12.4144 14.5833 12.0569 14.8056 11.7041 14.9834C11.2188 15.2212 10.7066 15.4131 10.1719 15.5498C9.53748 15.7119 8.87215 15.7988 8.18652 15.7998H8.16309L7.76562 15.79C3.68605 15.5856 0.415296 12.3421 0.200195 8.29688C0.193912 8.17864 0.291315 8.07247 0.424805 8.07227H6.0459L7.72656 9.74023C7.97466 9.98658 8.37492 9.98654 8.62305 9.74023L10.2334 8.1416C10.3534 8.02249 10.4217 7.86045 10.4219 7.69141V0.322266L13.0908 1.65039ZM19.9033 0.200195L20.2979 0.209961C24.3419 0.414339 27.5864 3.65653 27.7998 7.70312C27.806 7.82143 27.7086 7.92749 27.5752 7.92773H22.0049L20.3428 6.26367C20.0942 6.01484 19.69 6.01484 19.4414 6.26367L17.8486 7.85938C17.7298 7.97836 17.6622 8.13946 17.6621 8.30762V15.6758L15.0176 14.3496V1.88281C15.0328 1.87154 15.0501 1.85874 15.0693 1.84473C15.1531 1.78372 15.273 1.69847 15.416 1.60156C15.6946 1.41277 16.0579 1.18339 16.415 1.00391C16.8895 0.771366 17.3903 0.584672 17.9121 0.450195C18.4623 0.308424 19.0359 0.223598 19.626 0.204102L19.8809 0.200195H19.9033Z"
               pathLength="360"></path>
           </g>
@@ -77,21 +78,21 @@ const t = useTranslations(lang);
         <span class="hidden sm:block">Javierrocadev</span></a>
       </div>
       <div class="hidden lg:flex items-center gap-8 flex-1 justify-center">
-        <a href={currentLang === 'es' ? '/' : '/en'} data-page-path="/" class={`group relative text-sm font-medium transition-colors duration-200 ${isActive('/') ? 'text-primary' : 'text-gray-700 hover:text-primary'}`}>
+        <a href={currentLang === 'es' ? '/' : '/en'} data-page-path="/" class={`group relative text-body-sm font-medium transition-colors duration-200 hover:text-primary ${isActive('/') ? 'text-primary' : 'text-ink-secondary'}`}>
           {t('nav.home')}
-          <span class={`absolute -bottom-1 left-1/2 -translate-x-1/2 h-0.5 bg-primary transition-all duration-300 ${isActive('/') ? 'w-full' : 'w-0 group-hover:w-full'}`}></span>
+          <span class={`absolute -bottom-1 left-1/2 -translate-x-1/2 h-0.5 bg-primary transition-all duration-300 group-hover:w-full ${isActive('/') ? 'w-full' : 'w-0'}`}></span>
         </a>
-        <a href={currentLang === 'es' ? '/projects' : '/en/projects'} data-page-path="/projects" class={`group relative text-sm font-medium transition-colors duration-200 ${isActive('/projects') ? 'text-primary' : 'text-gray-700 hover:text-primary'}`}>
+        <a href={currentLang === 'es' ? '/projects' : '/en/projects'} data-page-path="/projects" class={`group relative text-body-sm font-medium transition-colors duration-200 hover:text-primary ${isActive('/projects') ? 'text-primary' : 'text-ink-secondary'}`}>
           {t('nav.projects')}
-          <span class={`absolute -bottom-1 left-1/2 -translate-x-1/2 h-0.5 bg-primary transition-all duration-300 ${isActive('/projects') ? 'w-full' : 'w-0 group-hover:w-full'}`}></span>
+          <span class={`absolute -bottom-1 left-1/2 -translate-x-1/2 h-0.5 bg-primary transition-all duration-300 group-hover:w-full ${isActive('/projects') ? 'w-full' : 'w-0'}`}></span>
         </a>
-        <a href={currentLang === 'es' ? '/playground' : '/en/playground'} data-page-path="/playground" class={`group relative text-sm font-medium transition-colors duration-200 ${isActive('/playground') ? 'text-primary' : 'text-gray-700 hover:text-primary'}`}>
+        <a href={currentLang === 'es' ? '/playground' : '/en/playground'} data-page-path="/playground" class={`group relative text-body-sm font-medium transition-colors duration-200 hover:text-primary ${isActive('/playground') ? 'text-primary' : 'text-ink-secondary'}`}>
           {t('nav.playground')}
-          <span class={`absolute -bottom-1 left-1/2 -translate-x-1/2 h-0.5 bg-primary transition-all duration-300 ${isActive('/playground') ? 'w-full' : 'w-0 group-hover:w-full'}`}></span>
+          <span class={`absolute -bottom-1 left-1/2 -translate-x-1/2 h-0.5 bg-primary transition-all duration-300 group-hover:w-full ${isActive('/playground') ? 'w-full' : 'w-0'}`}></span>
         </a>
-        <a href={currentLang === 'es' ? '/aboutme' : '/en/aboutme'} data-page-path="/aboutme" class={`group relative text-sm font-medium transition-colors duration-200 ${isActive('/aboutme') ? 'text-primary' : 'text-gray-700 hover:text-primary'}`}>
+        <a href={currentLang === 'es' ? '/aboutme' : '/en/aboutme'} data-page-path="/aboutme" class={`group relative text-body-sm font-medium transition-colors duration-200 hover:text-primary ${isActive('/aboutme') ? 'text-primary' : 'text-ink-secondary'}`}>
           {t('nav.about')}
-          <span class={`absolute -bottom-1 left-1/2 -translate-x-1/2 h-0.5 bg-primary transition-all duration-300 ${isActive('/aboutme') ? 'w-full' : 'w-0 group-hover:w-full'}`}></span>
+          <span class={`absolute -bottom-1 left-1/2 -translate-x-1/2 h-0.5 bg-primary transition-all duration-300 group-hover:w-full ${isActive('/aboutme') ? 'w-full' : 'w-0'}`}></span>
         </a>
       </div>
       <div class="language-selector lg:hidden hide-on-desktop">
@@ -108,21 +109,21 @@ const t = useTranslations(lang);
         href="https://www.linkedin.com/in/javierrocap/"
         target="_blank"
         rel="noopener noreferrer"
-        class="text-sm font-medium text-gray-500 hover:text-primary transition-colors duration-200"
+        class="text-body-sm font-medium text-ink-muted hover:text-primary transition-colors duration-200"
         >LinkedIn</a
       >
       <a
         href="https://uiverse.io/profile/Javierrocadev"
         target="_blank"
         rel="noopener noreferrer"
-        class="text-sm font-medium text-gray-500 hover:text-primary transition-colors duration-200"
+        class="text-body-sm font-medium text-ink-muted hover:text-primary transition-colors duration-200"
         >Uiverse</a
       >
       <a
         href="https://github.com/Javierrocadev/"
         target="_blank"
         rel="noopener noreferrer"
-        class="text-sm font-medium text-gray-500 hover:text-primary transition-colors duration-200"
+        class="text-body-sm font-medium text-ink-muted hover:text-primary transition-colors duration-200"
         >GitHub</a
       >
     </div>
@@ -246,13 +247,13 @@ const t = useTranslations(lang);
   .copy-email {
     display: inline-flex;
     align-items: center;
-    gap: 8px;
-    font-size: 14px;
-    color: var(--menu-fg-secondary);
+    gap: 0.5rem;
+    font-size: var(--text-body-sm);
+    color: var(--color-ink-secondary);
     cursor: pointer;
     text-align: left;
-    padding: 12px 16px;
-    min-height: 48px;
+    padding: 0.75rem 1rem;
+    min-height: 3rem;
     width: 100%;
     pointer-events: auto;
   }
@@ -310,7 +311,7 @@ const t = useTranslations(lang);
       const indicator = link.querySelector("span");
 
       link.classList.toggle("text-primary", active);
-      link.classList.toggle("text-gray-700", !active);
+      link.classList.toggle("text-ink-secondary", !active);
       if (indicator) {
         indicator.classList.toggle("w-full", active);
         indicator.classList.toggle("w-0", !active);

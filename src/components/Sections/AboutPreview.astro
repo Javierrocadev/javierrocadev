@@ -18,19 +18,19 @@ const stackLines = [
 <section
   id="about"
   aria-labelledby="home-about-title"
-  class="bg-white text-gray-900 py-20 lg:py-28 px-6 lg:px-10"
+  class="bg-white text-ink py-20 lg:py-24 px-6 lg:px-10"
 >
-  <div class="mx-auto">
+  <div class="mx-auto max-w-[90rem]">
     <h2
       id="home-about-title"
-      class="text-3xl sm:text-4xl lg:text-h2 font-semibold tracking-tight text-primary mb-10 md:mb-14"
+      class="text-h2 font-light text-primary mb-10 md:mb-14"
     >
       {t("homeAbout.title")}
     </h2>
 
     <div class="grid grid-cols-1 gap-10 md:grid-cols-12 md:gap-10 lg:gap-8 items-start">
       <p
-        class="md:col-span-7 max-w-3xl text-xl sm:text-2xl xl:text-[1.75rem] font-light leading-[1.45] text-primary"
+        class="md:col-span-7 max-w-3xl text-lead font-light text-primary"
       >
         {t("homeAbout.bio")}
       </p>
@@ -39,7 +39,7 @@ const stackLines = [
         <div class="space-y-1.5">
           {
             stackLines.map((line) => (
-              <p class="text-base font-light leading-relaxed text-gray-600">
+              <p class="text-body font-light text-ink-secondary">
                 {line}
               </p>
             ))
@@ -48,7 +48,7 @@ const stackLines = [
 
         <a
           href={lang === "es" ? "/aboutme" : "/en/aboutme"}
-          class="inline-flex items-center gap-3 mt-6 rounded-full border border-primary px-5 py-3 text-sm font-medium text-primary transition-colors hover:bg-primary hover:text-white focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary motion-reduce:transition-none"
+          class="inline-flex items-center gap-3 mt-6 rounded-full border border-primary px-5 py-3 text-body-sm font-medium text-primary transition-colors hover:bg-primary hover:text-white focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary motion-reduce:transition-none"
         >
           {t("homeAbout.cta")}
           <svg

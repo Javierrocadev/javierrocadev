@@ -66,24 +66,24 @@ const shape2Icons = [
 ---
 
 <section
-  class="bg-white text-gray-900 py-20 px-6 lg:px-10 group/tooltip-container"
+  class="bg-white text-ink py-20 lg:py-24 px-6 lg:px-10 group/tooltip-container"
 >
-  <div class="mx-auto">
+  <div class="mx-auto max-w-[90rem]">
     <div
-      class="flex flex-col gap-10 sm:gap-6 xl:flex-row mb-10 md:mb-16 space-y-4 sm:space-y-0"
+      class="flex flex-col gap-10 sm:gap-6 xl:flex-row mb-10 md:mb-16"
     >
       <div class="max-w-xl">
-        <h2 class="text-3xl font-light mb-4">
+        <h2 class="text-h2 font-light mb-4">
           {t("myTecnologies.title1")}
           <span class="text-primary/70">{t("myTecnologies.title2")}</span>
           {t("myTecnologies.title3")}
           <span class="text-primary/70">{t("myTecnologies.title4")}</span>.
         </h2>
-        <p class="text-lg font-light text-gray-600">
+        <p class="text-body font-light text-ink-secondary">
           Tailwind - CSS - SCSS - Material UI / MUI - ShadCN
         </p>
-        <p class="text-lg font-light text-gray-600">Figma - React - Cypress</p>
-        <p class="text-lg font-light text-gray-600">.Net - SQL - Azure - AWS</p>
+        <p class="text-body font-light text-ink-secondary">Figma - React - Cypress</p>
+        <p class="text-body font-light text-ink-secondary">.Net - SQL - Azure - AWS</p>
       </div>
       <div class="w-full flex justify-center xl:mt-40 mt-0 sm:mt-20 relative">
         <div class="flex w-full max-w-md flex-col items-center gap-4">
@@ -111,7 +111,7 @@ const shape2Icons = [
                 }
               </div>
             </div>
-            <div class="absolute left-28 sm:left-41 top-[60%] -translate-y-1/2">
+            <div class="absolute left-28 sm:left-40 top-[60%] -translate-y-1/2">
               <div
                 class="flex flex-col items-center gap-3 rounded-xl px-3 py-4"
               >
@@ -237,10 +237,7 @@ const shape2Icons = [
 
   .tech-icon-wrap:hover .tech-icon {
     transform: scale(1.08);
-    filter: brightness(1.03) drop-shadow(1px 0 0 rgba(21, 45, 67, 0.4))
-      drop-shadow(0 0 0 rgba(21, 45, 67, 0.4))
-      drop-shadow(0 0 0 rgba(21, 45, 67, 0.4))
-      drop-shadow(0 0 0 rgba(21, 45, 67, 0.4));
+    filter: brightness(1.03) drop-shadow(1px 0 0 color-mix(in srgb, var(--color-primary) 40%, transparent));
   }
 
   .tech-tooltip {
@@ -248,12 +245,12 @@ const shape2Icons = [
     left: 50%;
     bottom: calc(100% + 8px);
     transform: translateX(-50%) translateY(4px);
-    padding: 0.3rem 0.55rem;
-    border-radius: 0.45rem;
-    border: 1px solid rgba(17, 24, 39, 0.12);
-    background: rgba(255, 255, 255, 0.96);
-    color: rgb(17, 24, 39);
-    font-size: 0.72rem;
+    padding: 0.25rem 0.5rem;
+    border-radius: 0.5rem;
+    border: 1px solid var(--color-border);
+    background: color-mix(in srgb, var(--color-white) 96%, transparent);
+    color: var(--color-ink);
+    font-size: var(--text-caption);
     font-weight: 500;
     line-height: 1;
     letter-spacing: 0.01em;
@@ -261,7 +258,7 @@ const shape2Icons = [
     pointer-events: none;
     opacity: 0;
     visibility: hidden;
-    box-shadow: 0 6px 20px -10px rgba(17, 24, 39, 0.35);
+    box-shadow: 0 6px 20px -10px color-mix(in srgb, var(--color-ink) 35%, transparent);
     transition:
       opacity 120ms ease,
       transform 120ms ease,
@@ -276,9 +273,9 @@ const shape2Icons = [
     top: 100%;
     width: 7px;
     height: 7px;
-    border-right: 1px solid rgba(17, 24, 39, 0.12);
-    border-bottom: 1px solid rgba(17, 24, 39, 0.12);
-    background: rgba(255, 255, 255, 0.96);
+    border-right: 1px solid var(--color-border);
+    border-bottom: 1px solid var(--color-border);
+    background: color-mix(in srgb, var(--color-white) 96%, transparent);
     transform: translateX(-50%) rotate(45deg);
   }
 

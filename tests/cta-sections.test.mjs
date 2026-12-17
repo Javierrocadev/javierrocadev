@@ -272,9 +272,18 @@ test('homepages, Footer, Nav, and translations fulfill CTA structural contracts'
   assert.match(footer, /<div class="max-w-7xl">\s*<div class="md:max-w-\[45%\] w-full">\s*<h2\b[^>]*id="footer-cta-title"/);
   assert.match(footer, /\.container-pattern/);
   assert.match(footer, /\bw-56\b/);
-  assert.match(footer, /\bbg-orange-50\b/);
+  assert.match(footer, /\bbg-primary-tint\b/);
   assert.match(footer, /mobile-bubble-1/);
   assert.match(footer, /mobile-arrow/);
+  const arrowCtaWrapperMatch = footer.match(
+    /<div\s+class="([^"]+)">\s*<a\b[^>]*\bw-56\b[^>]*>(?:(?!<\/a>)[\s\S])*?mobile-arrow(?:(?!<\/a>)[\s\S])*?<\/a>\s*<\/div>/,
+  );
+  assert.ok(
+    arrowCtaWrapperMatch,
+    'Expected arrow CTA wrapper immediately enclosing the w-56 / mobile-arrow link',
+  );
+  assert.equal(arrowCtaWrapperMatch[1], 'flex justify-end shrink-0');
+  assert.doesNotMatch(arrowCtaWrapperMatch[1], /justify-start/);
   assert.doesNotMatch(footer, /footer-copy-badge/);
   assert.doesNotMatch(footer, /footer-status-ring/);
   assert.doesNotMatch(footer, /mailto:/);

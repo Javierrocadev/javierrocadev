@@ -13,6 +13,7 @@ interface Props {
 const { lang } = Astro.props;
 const items = await getPlaygroundItems(lang);
 const families = extractPlaygroundFamilies(items);
+const enableLivePreview = false;
 
 const externalUrl = (link: string | null): URL | null => {
   if (!link) return null;
@@ -73,12 +74,13 @@ const labels = lang === 'es' ? {
 };
 ---
 
-<main class="bg-white text-gray-900 px-6 lg:px-10 pt-48 md:pt-[350px] pb-24" data-playground-page data-lang={lang}>
+<main class="bg-white text-ink px-6 lg:px-10 pt-36 md:pt-56 pb-20 lg:pb-24" data-playground-page data-lang={lang}>
+  <div class="mx-auto max-w-[90rem]">
   <header class="max-w-3xl mb-12 md:mb-16">
-    <h1 class="text-h1 font-light leading-[120%]">
+    <h1 class="text-h1 font-light">
       <span class="text-primary/90">{labels.title}</span>{' '}{labels.title2}
     </h1>
-    <p class="text-lg font-light text-gray-600 mt-6">{labels.intro}</p>
+    <p class="text-body font-light text-ink-secondary mt-6">{labels.intro}</p>
   </header>
 
   {families.length > 0 && (
@@ -89,27 +91,28 @@ const labels = lang === 'es' ? {
       {families.map((family) => (
         <button type="button" class="playground-filter" data-playground-filter={family.id} aria-pressed="false">
           {family.title}
-          <span class="ml-1.5 text-xs opacity-70 tabular-nums">({family.count})</span>
+          <span class="ml-1.5 text-caption opacity-70 tabular-nums">({family.count})</span>
         </button>
       ))}
     </div>
   )}
 
-  <div class="relative grid content-start grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 lg:gap-10" data-playground-grid>
+  <div class="relative grid content-start grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 lg:gap-8" data-playground-grid>
     {items.map((item) => {
       const itemHasCode = hasPlaygroundCode(item);
-      const overlayLabel = itemHasCode ? `${labels.tryLive}: ${item.title}` : `${labels.inspect}: ${item.title}`;
+      const showLivePreviewButton = itemHasCode && enableLivePreview;
+      const isInteractive = showLivePreviewButton || !itemHasCode;
       const external = externalUrl(item.link);
       const externalHost = external?.hostname.replace(/^www\./, '') ?? '';
 
       return (
         <article
-          class="playground-card group self-center flex flex-col overflow-hidden rounded-2xl border border-gray-200 bg-white transition-colors duration-200 hover:border-primary/40"
+          class={`playground-card group self-center flex flex-col overflow-hidden rounded-2xl border border-border bg-white transition-colors duration-200 ${isInteractive ? 'hover:border-primary/40' : ''}`}
           data-playground-card={item.id}
           data-family-id={item.family?.id ?? ''}
           aria-label={item.title}
         >
-          <div class="playground-media-stage relative w-full overflow-hidden bg-[#f5f6f8]">
+          <div class="playground-media-stage relative w-full overflow-hidden bg-surface">
             {item.video ? (
               <video
                 class="playground-media block h-auto w-full"
@@ -135,29 +138,44 @@ const labels = lang === 'es' ? {
               />
             ) : (
               <div class="playground-placeholder flex aspect-[4/3] w-full flex-col items-center justify-center gap-3 p-6 text-center text-primary/70">
-                <span class="rounded-full border border-primary/20 bg-white/90 px-3 py-1 text-xs font-medium tracking-wide uppercase">
+                <span class="rounded-full border border-primary/20 bg-white/90 px-3 py-1 text-caption font-medium tracking-wide uppercase">
                   {labels.codeOnlyTag}
                 </span>
-                <span class="text-sm font-light text-gray-500">{item.title}</span>
+                <span class="text-body-sm font-light text-ink-muted">{item.title}</span>
               </div>
             )}
 
-            {itemHasCode || !external ? (
+            {showLivePreviewButton ? (
               <button
                 type="button"
                 class={`project-media-overlay ${item.video ? 'project-media-overlay--video' : ''}`}
                 data-playground-open={item.id}
-                data-open-mode={itemHasCode ? 'preview' : 'media'}
-                aria-label={overlayLabel}
+                data-open-mode="preview"
+                aria-label={`${labels.tryLive}: ${item.title}`}
               >
                 <span class="project-media-cta" aria-hidden="true">
-                  <span>{itemHasCode ? labels.tryLive : labels.inspect}</span>
+                  <span>{labels.tryLive}</span>
                   <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
                     <path d="M7 17 17 7M7 7h10v10" />
                   </svg>
                 </span>
               </button>
-            ) : (
+            ) : !itemHasCode && !external ? (
+              <button
+                type="button"
+                class={`project-media-overlay ${item.video ? 'project-media-overlay--video' : ''}`}
+                data-playground-open={item.id}
+                data-open-mode="media"
+                aria-label={`${labels.inspect}: ${item.title}`}
+              >
+                <span class="project-media-cta" aria-hidden="true">
+                  <span>{labels.inspect}</span>
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                    <path d="M7 17 17 7M7 7h10v10" />
+                  </svg>
+                </span>
+              </button>
+            ) : !itemHasCode && external ? (
               <a
                 href={external.href}
                 target="_blank"
@@ -172,16 +190,17 @@ const labels = lang === 'es' ? {
                   </svg>
                 </span>
               </a>
-            )}
+            ) : null}
           </div>
         </article>
       );
     })}
   </div>
 
-  <p class="text-lg font-light text-gray-600 border-t border-gray-200 py-16 mt-8" data-playground-empty hidden={items.length > 0}>
+  <p class="text-body font-light text-ink-secondary border-t border-border py-16 mt-8" data-playground-empty hidden={items.length > 0}>
     {items.length > 0 ? labels.empty : labels.noItems}
   </p>
+  </div>
 
   <dialog
     data-playground-dialog
@@ -189,11 +208,11 @@ const labels = lang === 'es' ? {
     aria-labelledby="playground-dialog-title"
     aria-modal="true"
   >
-    <div class="flex flex-col gap-3 border-b border-gray-200 bg-white px-5 py-4 sm:px-6">
+    <div class="flex flex-col gap-3 border-b border-border bg-white px-5 py-4 sm:px-6">
       <div class="flex flex-wrap items-start justify-between gap-4">
         <div class="min-w-0 flex-1">
-          <h2 id="playground-dialog-title" class="text-xl sm:text-2xl font-light text-primary leading-tight break-words" data-dialog-title></h2>
-          <p class="mt-1 text-sm font-light text-gray-600 line-clamp-2" data-dialog-description></p>
+          <h2 id="playground-dialog-title" class="text-h3 font-light text-primary break-words" data-dialog-title></h2>
+          <p class="mt-1 text-body-sm font-light text-ink-secondary line-clamp-2" data-dialog-description></p>
         </div>
 
         <div class="flex flex-wrap items-center gap-2 shrink-0">
@@ -210,7 +229,7 @@ const labels = lang === 'es' ? {
             </svg>
           </a>
 
-          <div role="group" aria-label={labels.preview} class="inline-flex items-center rounded-full border border-gray-200 bg-gray-50 p-1" data-dialog-mode-group>
+          <div role="group" aria-label={labels.preview} class="inline-flex items-center rounded-full border border-border bg-surface-subtle p-1" data-dialog-mode-group>
             <button type="button" class="playground-mode-btn" data-view-mode="preview" aria-pressed="true">
               {labels.preview}
             </button>
@@ -252,19 +271,19 @@ const labels = lang === 'es' ? {
       </div>
 
       <div class="flex flex-wrap items-center gap-2 pt-1" data-dialog-variants hidden>
-        <span class="text-xs font-medium uppercase tracking-wider text-gray-500 mr-1">{labels.variants}:</span>
+        <span class="text-caption font-medium uppercase tracking-wider text-ink-muted mr-1">{labels.variants}:</span>
         <div class="flex flex-wrap gap-2" data-dialog-variant-list></div>
       </div>
     </div>
 
     <div class="playground-workspace flex-1 min-h-0" data-dialog-workspace data-mode="preview">
-      <section class="playground-preview-pane relative min-h-0 h-full bg-[#f7f7f7]" data-preview-pane>
+      <section class="playground-preview-pane relative min-h-0 h-full bg-surface" data-preview-pane>
         <div class="h-full w-full" data-preview-host></div>
-        <div class="playground-media-fallback h-full w-full flex items-center justify-center p-4 bg-[#f5f6f8]" data-media-fallback hidden></div>
+        <div class="playground-media-fallback h-full w-full flex items-center justify-center p-4 bg-surface" data-media-fallback hidden></div>
       </section>
 
-      <section class="playground-code-pane flex flex-col min-h-0 h-full bg-[#0f1c2b] text-slate-100 border-t lg:border-t-0 lg:border-l border-slate-800" data-code-pane hidden>
-        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 px-4 py-2.5 bg-[#122234]">
+      <section class="playground-code-pane flex flex-col min-h-0 h-full bg-dark-surface text-dark-ink border-t lg:border-t-0 lg:border-l border-dark-border" data-code-pane hidden>
+        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-dark-border px-4 py-2.5 bg-dark-elevated">
           <div class="flex flex-wrap items-center gap-1.5" role="group" aria-label={labels.code}>
             <button type="button" class="playground-code-tab" data-code-tab="html" aria-pressed="true">
               <span>HTML</span>
@@ -305,8 +324,8 @@ const labels = lang === 'es' ? {
           </div>
         </div>
 
-        <div class="flex-1 min-h-0 overflow-auto p-4 sm:p-5 text-xs sm:text-sm leading-relaxed font-mono" data-code-scroll>
-          <pre class="m-0"><code data-code-output class="block whitespace-pre text-slate-100"></code></pre>
+        <div class="flex-1 min-h-0 overflow-auto p-4 sm:p-5 text-caption sm:text-body-sm leading-relaxed font-mono" data-code-scroll>
+          <pre class="m-0"><code data-code-output class="block whitespace-pre text-dark-ink"></code></pre>
         </div>
       </section>
     </div>
@@ -319,10 +338,10 @@ const labels = lang === 'es' ? {
   }
 
 .playground-filter {
-    border: 1px solid var(--color-grey2);
+    border: 1px solid var(--color-border-strong);
     border-radius: 999px;
-    padding: 0.65rem 1.25rem;
-    font-size: 0.875rem;
+    padding: 0.5rem 1.25rem;
+    font-size: var(--text-body-sm);
     cursor: pointer;
     color: var(--color-primary);
     transition: background-color 200ms, border-color 200ms, color 200ms;
@@ -331,7 +350,7 @@ const labels = lang === 'es' ? {
   .playground-filter[aria-pressed="true"] {
     background: var(--color-primary);
     border-color: var(--color-primary);
-    color: white;
+    color: var(--color-white);
   }
   .playground-filter:focus-visible,
   .playground-mode-btn:focus-visible,
@@ -349,19 +368,19 @@ const labels = lang === 'es' ? {
     align-items: center;
     gap: 0.4rem;
     border-radius: 999px;
-    border: 1px solid var(--color-grey2);
-    padding: 0.4rem 0.9rem;
-    font-size: 0.8125rem;
+    border: 1px solid var(--color-border-strong);
+    padding: 0.5rem 1rem;
+    font-size: var(--text-body-sm);
     font-weight: 500;
     color: var(--color-primary);
-    background: white;
+    background: var(--color-white);
     text-decoration: none;
     transition: background-color 150ms, border-color 150ms, color 150ms;
   }
   .playground-external-btn:hover {
     background: var(--color-primary);
     border-color: var(--color-primary);
-    color: white;
+    color: var(--color-white);
   }
 
   .playground-media-stage .project-media-overlay {
@@ -374,30 +393,30 @@ const labels = lang === 'es' ? {
   }
 
   .playground-placeholder {
-    background-image: radial-gradient(rgba(21, 45, 67, 0.14) 1px, transparent 1px);
+    background-image: radial-gradient(color-mix(in srgb, var(--color-primary) 14%, transparent) 1px, transparent 1px);
     background-size: 18px 18px;
   }
 
   dialog[data-playground-dialog] {
     margin: auto;
     padding: 0;
-    border: 1px solid #e5e7eb;
+    border: 1px solid var(--color-border);
     border-radius: 1.25rem;
     width: min(94vw, 88rem);
     max-width: min(94vw, 88rem);
     height: min(90dvh, 56rem);
     max-height: min(90dvh, 56rem);
-    background: #ffffff;
-    color: #111827;
+    background: var(--color-white);
+    color: var(--color-ink);
     overflow: hidden;
-    box-shadow: 0 25px 60px -15px rgba(21, 45, 67, 0.25);
+    box-shadow: 0 25px 60px -15px color-mix(in srgb, var(--color-primary) 25%, transparent);
   }
   dialog[data-playground-dialog][open] {
     display: flex;
     flex-direction: column;
   }
   dialog[data-playground-dialog]::backdrop {
-    background: rgba(15, 28, 43, 0.55);
+    background: color-mix(in srgb, var(--color-dark-surface) 55%, transparent);
     backdrop-filter: blur(4px);
   }
   @media (max-width: 767px) {
@@ -412,16 +431,16 @@ const labels = lang === 'es' ? {
 
   .playground-mode-btn {
     border-radius: 999px;
-    padding: 0.35rem 0.85rem;
-    font-size: 0.8125rem;
+    padding: 0.375rem 0.875rem;
+    font-size: var(--text-body-sm);
     font-weight: 500;
-    color: #4b5563;
+    color: var(--color-ink-secondary);
     cursor: pointer;
     transition: background-color 150ms, color 150ms;
   }
   .playground-mode-btn[aria-pressed="true"] {
     background: var(--color-primary);
-    color: white;
+    color: var(--color-white);
   }
 
   .playground-icon-btn {
@@ -430,27 +449,27 @@ const labels = lang === 'es' ? {
     justify-content: center;
     width: 2.25rem;
     height: 2.25rem;
-    border: 1px solid #e5e7eb;
+    border: 1px solid var(--color-border);
     border-radius: 999px;
     color: var(--color-primary);
-    background: white;
+    background: var(--color-white);
     cursor: pointer;
     transition: background-color 150ms, border-color 150ms, color 150ms;
   }
   .playground-icon-btn:hover {
     border-color: var(--color-primary);
     background: var(--color-primary);
-    color: white;
+    color: var(--color-white);
   }
 
   :global(.playground-variant-btn) {
-    border: 1px solid #d1d5db;
+    border: 1px solid var(--color-border-strong);
     border-radius: 999px;
-    padding: 0.3rem 0.85rem;
-    font-size: 0.8125rem;
+    padding: 0.375rem 0.875rem;
+    font-size: var(--text-body-sm);
     font-weight: 500;
     color: var(--color-primary);
-    background: white;
+    background: var(--color-white);
     cursor: pointer;
     transition: background-color 150ms, border-color 150ms, color 150ms;
   }
@@ -460,7 +479,7 @@ const labels = lang === 'es' ? {
   :global(.playground-variant-btn[aria-pressed="true"]) {
     background: var(--color-primary);
     border-color: var(--color-primary);
-    color: white;
+    color: var(--color-white);
   }
 
   .playground-workspace {
@@ -479,7 +498,7 @@ const labels = lang === 'es' ? {
     width: 100%;
     height: 100%;
     border: 0;
-    background: #f7f7f7;
+    background: var(--color-surface);
   }
 
   :global(.playground-fallback-media) {
@@ -494,47 +513,47 @@ const labels = lang === 'es' ? {
     align-items: center;
     gap: 0.4rem;
     border-radius: 0.5rem;
-    padding: 0.35rem 0.75rem;
-    font-size: 0.75rem;
+    padding: 0.375rem 0.75rem;
+    font-size: var(--text-caption);
     font-weight: 600;
     letter-spacing: 0.04em;
-    color: #94a3b8;
+    color: var(--color-dark-ink-muted);
     cursor: pointer;
     transition: background-color 150ms, color 150ms;
   }
   .playground-code-tab:hover {
-    color: white;
+    color: var(--color-white);
   }
   .playground-code-tab[aria-pressed="true"] {
-    background: rgba(255, 255, 255, 0.14);
-    color: white;
+    background: color-mix(in srgb, var(--color-white) 14%, transparent);
+    color: var(--color-white);
   }
   .playground-tab-lines {
-    font-size: 0.6875rem;
+    font-size: var(--text-caption);
     font-weight: 400;
     opacity: 0.7;
     font-variant-numeric: tabular-nums;
   }
 
   .playground-copy-btn {
-    border: 1px solid rgba(148, 163, 184, 0.35);
+    border: 1px solid color-mix(in srgb, var(--color-dark-ink-muted) 35%, transparent);
     border-radius: 999px;
-    padding: 0.3rem 0.75rem;
-    font-size: 0.75rem;
+    padding: 0.375rem 0.75rem;
+    font-size: var(--text-caption);
     font-weight: 500;
-    color: #e2e8f0;
+    color: var(--color-dark-ink);
     background: transparent;
     cursor: pointer;
     transition: background-color 150ms, border-color 150ms, color 150ms;
   }
   .playground-copy-btn:hover {
-    border-color: white;
-    color: white;
+    border-color: var(--color-white);
+    color: var(--color-white);
   }
   .playground-copy-btn.is-copied {
-    background: #10b981;
-    border-color: #10b981;
-    color: #052e16;
+    background: var(--color-success);
+    border-color: var(--color-success);
+    color: var(--color-success-ink);
   }
   .playground-copy-btn .copy-label-done {
     display: none;

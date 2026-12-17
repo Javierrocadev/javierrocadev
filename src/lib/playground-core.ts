@@ -143,7 +143,7 @@ export function buildPlaygroundSrcdoc(
     '<style>',
     '*, *::before, *::after { box-sizing: border-box; }',
     'html, body { margin: 0; min-height: 100%; }',
-    'body { display: grid; place-items: center; min-height: 100vh; background: #f7f7f7; font-family: system-ui, -apple-system, sans-serif; }',
+    'body { display: grid; place-items: center; min-height: 100vh; background: #f5f6f8; font-family: system-ui, -apple-system, sans-serif; }',
     '</style>',
     styleTag,
     '</head>',
