@@ -97,7 +97,7 @@ const labels = lang === 'es' ? {
     </div>
   )}
 
-  <div class="relative grid content-start grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 lg:gap-8" data-playground-grid>
+  <div class="relative grid content-start grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6 lg:gap-8" data-playground-grid>
     {items.map((item) => {
       const itemHasCode = hasPlaygroundCode(item);
       const showLivePreviewButton = itemHasCode && enableLivePreview;

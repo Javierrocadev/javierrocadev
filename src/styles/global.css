@@ -109,20 +109,79 @@ nav {
 .menu-bar {
   position: fixed;
   top: 0;
-  left: 0;
-  width: 100vw;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 100%;
   padding: 1.5rem;
   display: flex;
   justify-content: space-between;
   align-items: center;
   pointer-events: all;
-
+  background-color: transparent;
+  border: 1px solid transparent;
+  border-radius: 0;
+  box-shadow: 0 0 0 0 transparent;
+  transition:
+    top 0.4s cubic-bezier(0.22, 1, 0.36, 1),
+    width 0.4s cubic-bezier(0.22, 1, 0.36, 1),
+    padding 0.4s cubic-bezier(0.22, 1, 0.36, 1),
+    border-radius 0.4s cubic-bezier(0.22, 1, 0.36, 1),
+    background-color 0.35s ease,
+    border-color 0.35s ease,
+    box-shadow 0.35s ease,
+    backdrop-filter 0.35s ease;
   z-index: 90;
+}
+
+.menu-bar.is-scrolled {
+  top: 0.75rem;
+  width: calc(100% - 1.5rem);
+  padding: 0.625rem 0.625rem 0.625rem 1.25rem;
+  border-radius: 9999px;
+  background-color: color-mix(in srgb, var(--color-white) 84%, transparent);
+  backdrop-filter: blur(14px) saturate(160%);
+  -webkit-backdrop-filter: blur(14px) saturate(160%);
+  border-color: color-mix(in srgb, var(--color-primary) 12%, transparent);
+  box-shadow:
+    0 12px 32px -16px color-mix(in srgb, var(--color-primary) 22%, transparent),
+    0 2px 8px -2px color-mix(in srgb, var(--color-primary) 8%, transparent);
+}
+
+nav:has(.menu-overlay.is-open) .menu-bar.is-scrolled {
+  background-color: transparent;
+  border-color: transparent;
+  box-shadow: none;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
 }
 
 @media (min-width: 1024px) {
   .menu-bar {
     padding: 1.5rem 2.5rem;
+  }
+
+  .menu-bar.is-scrolled {
+    top: 1rem;
+    width: calc(100% - 3rem);
+    padding: 0.85rem 1.75rem;
+  }
+}
+
+@media (min-width: 1280px) {
+  .menu-bar.is-scrolled {
+    width: 82%;
+  }
+}
+
+@media (min-width: 1536px) {
+  .menu-bar.is-scrolled {
+    width: 74%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .menu-bar {
+    transition: none;
   }
 }
 

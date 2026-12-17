@@ -643,6 +643,11 @@ test('playground pages, nav links, and component structural contracts are in pla
 
 test('gallery cards center their natural-size media within each grid row', () => {
   const component = read('../src/components/Sections/PlaygroundList.astro');
+  const gridMatch = component.match(/<div\s+class="([^"]+)"\s+data-playground-grid>/);
+  assert.ok(gridMatch, 'Expected [data-playground-grid] container');
+  assert.match(gridMatch[1], /\bgrid-cols-2\b/);
+  assert.match(gridMatch[1], /\blg:grid-cols-4\b/);
+  assert.doesNotMatch(gridMatch[1], /\bgrid-cols-1\b/);
   assert.match(component, /playground-card group self-center/);
   assert.match(component, /playground-media-stage relative w-full overflow-hidden/);
   assert.match(component, /playground-media block h-auto w-full/g);

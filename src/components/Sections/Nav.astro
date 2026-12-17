@@ -269,7 +269,9 @@ const t = useTranslations(lang);
 <script>
   import { createCopyEmailController } from "../../scripts/copy-email";
 
+  const SCROLL_THRESHOLD = 10;
   let cleanupCopyEmail = () => {};
+  let cleanupNavScroll = () => {};
 
   function initializeNavCopyEmail() {
     cleanupCopyEmail();
@@ -287,8 +289,35 @@ const t = useTranslations(lang);
     };
   }
 
+  function initializeNavScroll() {
+    cleanupNavScroll();
+    const menuBar = document.querySelector<HTMLElement>("nav .menu-bar");
+    if (!menuBar) return;
+
+    const controller = new AbortController();
+    const syncNavScroll = () => {
+      menuBar.classList.toggle("is-scrolled", window.scrollY > SCROLL_THRESHOLD);
+    };
+
+    window.addEventListener("scroll", syncNavScroll, {
+      passive: true,
+      signal: controller.signal,
+    });
+    syncNavScroll();
+
+    cleanupNavScroll = () => {
+      controller.abort();
+      cleanupNavScroll = () => {};
+    };
+  }
+
+  initializeNavScroll();
   document.addEventListener("astro:page-load", initializeNavCopyEmail);
-  document.addEventListener("astro:before-swap", () => cleanupCopyEmail());
+  document.addEventListener("astro:page-load", initializeNavScroll);
+  document.addEventListener("astro:before-swap", () => {
+    cleanupCopyEmail();
+    cleanupNavScroll();
+  });
 </script>
 
 <script is:inline>
