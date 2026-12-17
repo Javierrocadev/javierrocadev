@@ -31,6 +31,7 @@ export interface PlaygroundItem {
     height: number | null;
   } | null;
   video: string | null;
+  link: string | null;
   html: string;
   css: string;
   javascript: string;
@@ -50,6 +51,7 @@ export interface StoredPlaygroundItem {
     height?: number | null;
   } | null;
   video?: string | null;
+  link?: string | null;
   html?: string | null;
   css?: string | null;
   javascript?: string | null;
@@ -194,6 +196,7 @@ export function normalizePlaygroundItems(
             }
           : null,
         video: item.video || null,
+        link: typeof item.link === 'string' && item.link.trim() ? item.link.trim() : null,
         html: typeof item.html === 'string' ? item.html : '',
         css: typeof item.css === 'string' ? item.css : '',
         javascript: typeof item.javascript === 'string' ? item.javascript : '',

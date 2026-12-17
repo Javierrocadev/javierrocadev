@@ -12,6 +12,7 @@ export interface PlaygroundItemLike {
     height?: number | null;
   } | null;
   video: string | null;
+  link?: string | null;
   html: string;
   css: string;
   javascript: string;
@@ -23,6 +24,7 @@ export interface PlaygroundItemLike {
 
 export interface PlaygroundViewerOptions<T extends PlaygroundItemLike = PlaygroundItemLike> {
   root: HTMLElement;
+  transitionCards?: (targets: {element: HTMLElement; visible: boolean}[]) => void;
   items: T[];
   lang: 'es' | 'en';
   buildSrcdoc: (item: T, lang: 'es' | 'en') => string | null;
@@ -51,6 +53,16 @@ function getTabs(item: PlaygroundItemLike): PlaygroundCodeTab[] {
 function countLines(code: string): number {
   if (!code || code.trim().length === 0) return 0;
   return code.replace(/\r\n/g, '\n').split('\n').length;
+}
+
+function parseExternalLink(link: string | null | undefined): URL | null {
+  if (!link) return null;
+  try {
+    const url = new URL(link);
+    return url.protocol === 'http:' || url.protocol === 'https:' ? url : null;
+  } catch {
+    return null;
+  }
 }
 
 function clearChildren(element: Element | null) {
@@ -119,6 +131,8 @@ export function createPlaygroundViewer<T extends PlaygroundItemLike>(
   const copyCodeBtn = dialog?.querySelector<HTMLButtonElement>('[data-copy-code]') ?? null;
   const copyBundleBtn = dialog?.querySelector<HTMLButtonElement>('[data-copy-bundle]') ?? null;
   const copyStatus = dialog?.querySelector<HTMLElement>('[data-copy-status]') ?? null;
+  const externalLink = dialog?.querySelector<HTMLAnchorElement>('[data-dialog-external]') ?? null;
+  const externalLinkLabel = dialog?.querySelector<HTMLElement>('[data-dialog-external-label]') ?? null;
 
   const desktopQuery =
     typeof window !== 'undefined' && typeof window.matchMedia === 'function'
@@ -178,20 +192,13 @@ export function createPlaygroundViewer<T extends PlaygroundItemLike>(
     }
   }
 
-  function applyFamilyFilter(familyId: string | null) {
+  function applyFamilyFilter(familyId: string | null, animate = true) {
+    if (animate && selectedFamilyId === familyId) return;
     selectedFamilyId = familyId;
-    let visibleCount = 0;
-
-    for (const card of cards) {
-      const cardFamily = card.dataset.familyId || '';
-      const visible = !selectedFamilyId || cardFamily === selectedFamilyId;
-      card.hidden = !visible;
-      if (visible) {
-        visibleCount++;
-      } else {
-        card.querySelectorAll('video').forEach((video) => video.pause());
-      }
-    }
+    const targets = cards.map(element => ({
+      element,
+      visible: !familyId || element.dataset.familyId === familyId,
+    }));
 
     for (const button of filterButtons) {
       const filterValue = button.dataset.playgroundFilter || '';
@@ -200,11 +207,19 @@ export function createPlaygroundViewer<T extends PlaygroundItemLike>(
     }
 
     if (emptyEl) {
-      emptyEl.hidden = visibleCount > 0;
+      emptyEl.hidden = targets.some(target => target.visible);
     }
 
     mediaFollow?.reset();
-    videos?.refresh();
+    for (const {element, visible} of targets) {
+      if (!visible) element.querySelectorAll('video').forEach(video => video.pause());
+    }
+    if (animate && options.transitionCards) {
+      options.transitionCards(targets);
+    } else {
+      for (const {element, visible} of targets) element.hidden = !visible;
+      videos?.refresh();
+    }
   }
 
   function unmountPreviewIframe() {
@@ -334,6 +349,26 @@ export function createPlaygroundViewer<T extends PlaygroundItemLike>(
     }
   }
 
+  function renderExternalLink(item: T) {
+    if (!externalLink) return;
+    const url = parseExternalLink(item.link);
+    if (!url) {
+      externalLink.hidden = true;
+      externalLink.removeAttribute('href');
+      return;
+    }
+
+    const host = url.hostname.replace(/^www\./, '');
+    const label = lang === 'en' ? `Go to ${host}` : `Ir a ${host}`;
+    externalLink.hidden = false;
+    externalLink.href = url.href;
+    externalLink.setAttribute(
+      'aria-label',
+      lang === 'en' ? `${label} (opens in a new tab)` : `${label} (se abre en otra pestaña)`,
+    );
+    if (externalLinkLabel) externalLinkLabel.textContent = label;
+  }
+
   function normalizeRequestedMode(item: T, requested: PlaygroundViewMode): PlaygroundViewMode {
     if (!hasCode(item)) return 'media';
     const mode = requested === 'media' ? 'preview' : requested;
@@ -386,6 +421,7 @@ export function createPlaygroundViewer<T extends PlaygroundItemLike>(
     activeItem = item;
     if (dialogTitle) dialogTitle.textContent = item.title;
     if (dialogDescription) dialogDescription.textContent = item.description;
+    renderExternalLink(item);
 
     clearCopyFeedback();
     renderVariants(item);
@@ -591,7 +627,7 @@ export function createPlaygroundViewer<T extends PlaygroundItemLike>(
   );
 
   // Initialize filter state and optional ?item= deep link.
-  applyFamilyFilter(null);
+  applyFamilyFilter(null, false);
   if (typeof window !== 'undefined' && window.location?.search) {
     const initialId = new URLSearchParams(window.location.search).get('item');
     if (initialId && itemsById.has(initialId)) {

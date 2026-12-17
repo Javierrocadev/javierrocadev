@@ -86,6 +86,7 @@ test('getAvailableCodeTabs, countCodeLines, normalizePlaygroundItems, sortFamily
       description: { es: 'Desc principal ES' },
       image: { url: 'https://cdn.example.com/main.png', width: 1600, height: 1600 },
       video: 'https://cdn.example.com/main.mp4',
+      link: 'https://uiverse.io/Javierrocadev/angry-puma-14',
       html: '<div>main</div>',
       css: 'body{}',
       javascript: '',
@@ -98,6 +99,7 @@ test('getAvailableCodeTabs, countCodeLines, normalizePlaygroundItems, sortFamily
       description: { en: 'Standalone EN' },
       image: { url: 'https://cdn.example.com/radial.png', alt: { en: 'Radial alt' } },
       video: null,
+      link: '   ',
       html: '',
       css: '',
       javascript: '',
@@ -109,8 +111,10 @@ test('getAvailableCodeTabs, countCodeLines, normalizePlaygroundItems, sortFamily
   assert.deepEqual(itemsEs.map((item) => item.id), ['variant-main', 'variant-no-img', 'standalone']);
   assert.equal(itemsEs[0].title, 'Esferas orbitales');
   assert.equal(itemsEs[0].image?.alt, 'Esferas orbitales');
+  assert.equal(itemsEs[0].link, 'https://uiverse.io/Javierrocadev/angry-puma-14');
   assert.equal(itemsEs[2].title, 'Radial burst');
   assert.equal(itemsEs[2].image?.alt, 'Radial alt');
+  assert.equal(itemsEs[2].link, null);
 
   const itemsEn = normalizePlaygroundItems(raw, 'en');
   assert.equal(itemsEn[0].description, 'Desc principal ES');
@@ -509,6 +513,19 @@ test('createPlaygroundViewer filters families, mounts sandboxed iframe without a
   assert.equal(dom.card2.hidden, false);
   assert.equal(dom.filterAll.getAttribute('aria-pressed'), 'true');
 
+  const transitions = [];
+  const animated = createPlaygroundViewer({
+    root: dom.root, items, lang: 'en', buildSrcdoc: buildPlaygroundSrcdoc,
+    transitionCards: (targets) => transitions.push(targets),
+  });
+  assert.equal(transitions.length, 0);
+  animated.applyFamilyFilter('fam-a');
+  assert.equal(transitions.length, 1);
+  assert.equal(transitions[0].find(({element}) => element === dom.card2).visible, false);
+  assert.equal(dom.card2.hidden, false);
+  animated.disconnect();
+  viewer.applyFamilyFilter(null);
+
   // Open code-backed item via click delegation
   const openEvent = new Event('click', { bubbles: true });
   Object.defineProperty(openEvent, 'target', { value: dom.open1 });
@@ -607,6 +624,13 @@ test('playground pages, nav links, and component structural contracts are in pla
   assert.match(component, /viewer\.disconnect\(\)/);
   assert.match(component, /astro:before-swap/);
 
+  // External links open in a new tab and are announced as leaving the site
+  assert.match(component, /labels\.external/);
+  assert.match(component, /data-dialog-external/);
+  assert.match(component, /target="_blank"/);
+  assert.match(component, /rel="noopener noreferrer"/);
+  assert.doesNotMatch(component, /playground-external-pill/);
+
   // Critical: display:flex only when dialog is [open]
   assert.match(component, /dialog\[data-playground-dialog\]\[open\]\s*\{[^}]*display:\s*flex/);
   assert.doesNotMatch(component, /dialog\[data-playground-dialog\]\s*\{[^}]*display:\s*flex/);
@@ -615,4 +639,11 @@ test('playground pages, nav links, and component structural contracts are in pla
   assert.match(component, /data-playground-card=\{item\.id\}[\s\S]*?aria-label=\{item\.title\}/);
   assert.doesNotMatch(component, /playground-title-/);
   assert.doesNotMatch(component, /playground-btn/);
+});
+
+test('gallery cards center their natural-size media within each grid row', () => {
+  const component = read('../src/components/Sections/PlaygroundList.astro');
+  assert.match(component, /playground-card group self-center/);
+  assert.match(component, /playground-media-stage relative w-full overflow-hidden/);
+  assert.match(component, /playground-media block h-auto w-full/g);
 });

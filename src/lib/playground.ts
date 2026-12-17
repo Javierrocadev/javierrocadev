@@ -14,6 +14,7 @@ export async function getPlaygroundItems(lang: 'es' | 'en'): Promise<PlaygroundI
       description,
       image{"url": asset->url, alt, "width": asset->metadata.dimensions.width, "height": asset->metadata.dimensions.height},
       "video": video.asset->url,
+      link,
       html,
       css,
       javascript,

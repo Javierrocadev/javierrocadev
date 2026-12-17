@@ -14,6 +14,16 @@ const { lang } = Astro.props;
 const items = await getPlaygroundItems(lang);
 const families = extractPlaygroundFamilies(items);
 
+const externalUrl = (link: string | null): URL | null => {
+  if (!link) return null;
+  try {
+    const url = new URL(link);
+    return url.protocol === 'http:' || url.protocol === 'https:' ? url : null;
+  } catch {
+    return null;
+  }
+};
+
 const labels = lang === 'es' ? {
   title: 'Playground.',
   title2: 'Experimentos e interfaces interactivas.',
@@ -35,6 +45,8 @@ const labels = lang === 'es' ? {
   empty: 'No hay componentes con el filtro seleccionado.',
   noItems: 'Próximamente, nuevos experimentos.',
   codeOnlyTag: 'Código interactivo',
+  external: 'Ir a',
+  externalHint: 'se abre en otra pestaña',
 } : {
   title: 'Playground.',
   title2: 'Experiments and interactive interfaces.',
@@ -56,6 +68,8 @@ const labels = lang === 'es' ? {
   empty: 'No components match the selected filter.',
   noItems: 'New experiments coming soon.',
   codeOnlyTag: 'Interactive code',
+  external: 'Go to',
+  externalHint: 'opens in a new tab',
 };
 ---
 
@@ -81,22 +95,24 @@ const labels = lang === 'es' ? {
     </div>
   )}
 
-  <div class="grid grid-cols-1 md:grid-cols-2 gap-8 lg:gap-10" data-playground-grid>
+  <div class="relative grid content-start grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 lg:gap-10" data-playground-grid>
     {items.map((item) => {
       const itemHasCode = hasPlaygroundCode(item);
       const overlayLabel = itemHasCode ? `${labels.tryLive}: ${item.title}` : `${labels.inspect}: ${item.title}`;
+      const external = externalUrl(item.link);
+      const externalHost = external?.hostname.replace(/^www\./, '') ?? '';
 
       return (
         <article
-          class="playground-card group flex flex-col overflow-hidden rounded-2xl border border-gray-200 bg-white transition-colors duration-200 hover:border-primary/40"
+          class="playground-card group self-center flex flex-col overflow-hidden rounded-2xl border border-gray-200 bg-white transition-colors duration-200 hover:border-primary/40"
           data-playground-card={item.id}
           data-family-id={item.family?.id ?? ''}
           aria-label={item.title}
         >
-          <div class="playground-media-stage relative aspect-[4/3] w-full overflow-hidden bg-[#f5f6f8] flex items-center justify-center">
+          <div class="playground-media-stage relative w-full overflow-hidden bg-[#f5f6f8]">
             {item.video ? (
               <video
-                class="playground-media h-full w-full object-contain"
+                class="playground-media block h-auto w-full"
                 data-src={item.video}
                 poster={getVideoPoster(item.image?.src)}
                 aria-label={item.title}
@@ -109,14 +125,16 @@ const labels = lang === 'es' ? {
               />
             ) : item.image ? (
               <img
-                class="playground-media h-full w-full object-contain"
+                class="playground-media block h-auto w-full"
                 src={item.image.src}
+                width={item.image.width ?? undefined}
+                height={item.image.height ?? undefined}
                 alt={item.image.alt}
                 loading="lazy"
                 decoding="async"
               />
             ) : (
-              <div class="playground-placeholder flex h-full w-full flex-col items-center justify-center gap-3 p-6 text-center text-primary/70">
+              <div class="playground-placeholder flex aspect-[4/3] w-full flex-col items-center justify-center gap-3 p-6 text-center text-primary/70">
                 <span class="rounded-full border border-primary/20 bg-white/90 px-3 py-1 text-xs font-medium tracking-wide uppercase">
                   {labels.codeOnlyTag}
                 </span>
@@ -124,20 +142,37 @@ const labels = lang === 'es' ? {
               </div>
             )}
 
-            <button
-              type="button"
-              class={`project-media-overlay ${item.video ? 'project-media-overlay--video' : ''}`}
-              data-playground-open={item.id}
-              data-open-mode={itemHasCode ? 'preview' : 'media'}
-              aria-label={overlayLabel}
-            >
-              <span class="project-media-cta" aria-hidden="true">
-                <span>{itemHasCode ? labels.tryLive : labels.inspect}</span>
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
-                  <path d="M7 17 17 7M7 7h10v10" />
-                </svg>
-              </span>
-            </button>
+            {itemHasCode || !external ? (
+              <button
+                type="button"
+                class={`project-media-overlay ${item.video ? 'project-media-overlay--video' : ''}`}
+                data-playground-open={item.id}
+                data-open-mode={itemHasCode ? 'preview' : 'media'}
+                aria-label={overlayLabel}
+              >
+                <span class="project-media-cta" aria-hidden="true">
+                  <span>{itemHasCode ? labels.tryLive : labels.inspect}</span>
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                    <path d="M7 17 17 7M7 7h10v10" />
+                  </svg>
+                </span>
+              </button>
+            ) : (
+              <a
+                href={external.href}
+                target="_blank"
+                rel="noopener noreferrer"
+                class={`project-media-overlay ${item.video ? 'project-media-overlay--video' : ''}`}
+                aria-label={`${labels.external} ${externalHost} (${labels.externalHint})`}
+              >
+                <span class="project-media-cta" aria-hidden="true">
+                  <span>{labels.external} {externalHost}</span>
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                    <path d="M7 17 17 7M7 7h10v10" />
+                  </svg>
+                </span>
+              </a>
+            )}
           </div>
         </article>
       );
@@ -162,6 +197,19 @@ const labels = lang === 'es' ? {
         </div>
 
         <div class="flex flex-wrap items-center gap-2 shrink-0">
+          <a
+            data-dialog-external
+            class="playground-external-btn"
+            target="_blank"
+            rel="noopener noreferrer"
+            hidden
+          >
+            <span data-dialog-external-label></span>
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <path d="M7 17 17 7M7 7h10v10" />
+            </svg>
+          </a>
+
           <div role="group" aria-label={labels.preview} class="inline-flex items-center rounded-full border border-gray-200 bg-gray-50 p-1" data-dialog-mode-group>
             <button type="button" class="playground-mode-btn" data-view-mode="preview" aria-pressed="true">
               {labels.preview}
@@ -270,7 +318,7 @@ const labels = lang === 'es' ? {
     display: none !important;
   }
 
-  .playground-filter {
+.playground-filter {
     border: 1px solid var(--color-grey2);
     border-radius: 999px;
     padding: 0.65rem 1.25rem;
@@ -288,11 +336,32 @@ const labels = lang === 'es' ? {
   .playground-filter:focus-visible,
   .playground-mode-btn:focus-visible,
   .playground-icon-btn:focus-visible,
+  .playground-external-btn:focus-visible,
   .playground-code-tab:focus-visible,
   .playground-copy-btn:focus-visible,
   :global(.playground-variant-btn:focus-visible) {
     outline: 2px solid var(--color-primary);
     outline-offset: 2px;
+  }
+
+  .playground-external-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    border-radius: 999px;
+    border: 1px solid var(--color-grey2);
+    padding: 0.4rem 0.9rem;
+    font-size: 0.8125rem;
+    font-weight: 500;
+    color: var(--color-primary);
+    background: white;
+    text-decoration: none;
+    transition: background-color 150ms, border-color 150ms, color 150ms;
+  }
+  .playground-external-btn:hover {
+    background: var(--color-primary);
+    border-color: var(--color-primary);
+    color: white;
   }
 
   .playground-media-stage .project-media-overlay {
@@ -485,6 +554,7 @@ const labels = lang === 'es' ? {
     .playground-filter,
     .playground-mode-btn,
     .playground-icon-btn,
+    .playground-external-btn,
     .playground-code-tab,
     .playground-copy-btn,
     .playground-card {
@@ -504,6 +574,8 @@ const labels = lang === 'es' ? {
   import { createProjectVideos } from '../../scripts/project-videos';
   import { createProjectMediaFollow } from '../../scripts/project-media-follow';
   import { createPlaygroundViewer } from '../../scripts/playground-viewer';
+  import { shuffleItems } from '../../scripts/shuffle-items';
+  import { createPlaygroundWave } from '../../scripts/playground-wave';
 
   let cleanupPlayground = () => {};
 
@@ -512,6 +584,12 @@ const labels = lang === 'es' ? {
     const root = document.querySelector<HTMLElement>('[data-playground-page]');
     const dataEl = document.getElementById('playground-data');
     if (!root || !dataEl) return;
+
+    const grid = root.querySelector<HTMLElement>('[data-playground-grid]');
+    if (grid) {
+      const cards = Array.from(grid.querySelectorAll<HTMLElement>('[data-playground-card]'));
+      grid.append(...shuffleItems(cards));
+    }
 
     const controller = new AbortController();
     const lang = root.dataset.lang === 'en' ? 'en' : 'es';
@@ -547,8 +625,10 @@ const labels = lang === 'es' ? {
     }, { signal: controller.signal });
 
     const mediaFollow = createProjectMediaFollow({ root });
+    const wave = grid ? createPlaygroundWave(grid, () => videos.refresh()) : undefined;
     const viewer = createPlaygroundViewer({
       root,
+      transitionCards: wave?.transition,
       items,
       lang,
       buildSrcdoc: buildPlaygroundSrcdoc,
@@ -563,6 +643,7 @@ const labels = lang === 'es' ? {
     cleanupPlayground = () => {
       controller.abort();
       viewer.disconnect();
+      wave?.disconnect();
       mediaFollow.disconnect();
       videos.disconnect();
       cleanupPlayground = () => {};

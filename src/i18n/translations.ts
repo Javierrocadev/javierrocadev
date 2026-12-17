@@ -38,6 +38,7 @@ export const translations = {
     "carousel.title": "Componentes Open Source",
     "carousel.text":
       " Snippets de codigo que he creado y compartido en plataformas como uiverse.io para la comunidad de desarrolladores y diseñadores.",
+    "carousel.cta": "Ir al playground",
     "myTecnologies.title1":
       "Soy un diseñador - Frontend developer / Full Stack Developer que",
     "myTecnologies.title2": "prioriza diseño",
@@ -157,6 +158,7 @@ export const translations = {
     "carousel.title": "Open Source Components",
     "carousel.text":
       "Code snippets that I have created and shared on platforms like uiverse.io for the developer and designer community.",
+    "carousel.cta": "Go to playground",
     "myTecnologies.title1":
       "I am a designer - Frontend developer / Full Stack Developer who",
     "myTecnologies.title2": "prioritizes design",
